@@ -15,4 +15,11 @@ class LoginUserEvent extends LoginEvent {
 
   @override
   List<Object> get props => [username, password];
+
+  @override
+  bool get stringify => false;
+}
+
+final class ResetLoginEvent extends LoginEvent {
+  const ResetLoginEvent();
 }

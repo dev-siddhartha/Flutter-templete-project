@@ -1,46 +1,30 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_template/core/constants/theme_constants.dart';
-import 'package:flutter_template/core/utils/app_imports.dart';
-import 'package:flutter_template/core/utils/theme/global_theme.dart';
+import 'package:flutter_template/core/constants/shared_prefs_keys.dart';
+import 'package:flutter_template/core/utils/shared_preferences/shared_prefs_service.dart';
+import 'package:injectable/injectable.dart';
 
 @lazySingleton
 class ThemeCubit extends Cubit<ThemeMode> {
-  ThemeCubit() : super(ThemeMode.light);
+  ThemeCubit(this._preferences) : super(ThemeMode.light);
+  final SharedPrefsService _preferences;
 
   void getThemeFromPreference() {
-    String? selectedTheme = getIt<SharedPrefsService>().getString(
-      key: SharedPrefsKeys.theme,
-    );
-
-    if (selectedTheme != null && selectedTheme.isNotEmpty) {
-      ThemeEnum themeEnum = GlobalTheme.getThemeEnum(selectedTheme);
-
-      switch (themeEnum) {
-        case ThemeEnum.light:
-          emit(ThemeMode.light);
-        case ThemeEnum.dark:
-          emit(ThemeMode.dark);
-        case ThemeEnum.system:
-          emit(ThemeMode.system);
-      }
-    }
+    final selected = _preferences.getString(key: SharedPrefsKeys.theme);
+    emit(switch (selected) {
+      'Dark' => ThemeMode.dark,
+      'System' => ThemeMode.system,
+      _ => ThemeMode.light,
+    });
   }
 
-  void changeTheme(String selectedTheme) {
-    ThemeEnum themeEnum = GlobalTheme.getThemeEnum(selectedTheme);
-
-    getIt<SharedPrefsService>().setString(
-      key: SharedPrefsKeys.theme,
-      value: selectedTheme,
-    );
-
-    switch (themeEnum) {
-      case ThemeEnum.light:
-        emit(ThemeMode.light);
-      case ThemeEnum.dark:
-        emit(ThemeMode.dark);
-      case ThemeEnum.system:
-        emit(ThemeMode.system);
-    }
+  Future<void> changeTheme(ThemeMode mode) async {
+    final value = switch (mode) {
+      ThemeMode.light => 'Light',
+      ThemeMode.dark => 'Dark',
+      ThemeMode.system => 'System',
+    };
+    await _preferences.setString(key: SharedPrefsKeys.theme, value: value);
+    if (!isClosed) emit(mode);
   }
 }

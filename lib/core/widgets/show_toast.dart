@@ -22,11 +22,12 @@ class AppToast {
     _active?.dismiss(animate: true);
 
     final entry = _ToastEntry(
-        message: message,
-        overlay: overlay,
-        duration: duration,
-        position: gravity,
-        toastType: toastType);
+      message: message,
+      overlay: overlay,
+      duration: duration,
+      position: gravity,
+      toastType: toastType,
+    );
 
     _active = entry;
     entry.insert();
@@ -34,12 +35,13 @@ class AppToast {
 }
 
 class _ToastEntry extends TickerProvider {
-  _ToastEntry(
-      {required this.message,
-      required this.overlay,
-      required this.duration,
-      required this.position,
-      required this.toastType});
+  _ToastEntry({
+    required this.message,
+    required this.overlay,
+    required this.duration,
+    required this.position,
+    required this.toastType,
+  });
 
   final String message;
   final OverlayState overlay;
@@ -99,18 +101,12 @@ class _ToastEntry extends TickerProvider {
     _slide = Tween<Offset>(
       begin: const Offset(0, 1),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     _fade = Tween<double>(
       begin: 0,
       end: 1,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOut,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
     _overlayEntry = OverlayEntry(builder: _build);
     overlay.insert(_overlayEntry);
@@ -156,14 +152,11 @@ class _ToastEntry extends TickerProvider {
     double? top;
     double? bottom;
 
-    Widget child = SlideTransition(
+    final Widget child = SlideTransition(
       position: _slide,
       child: FadeTransition(
         opacity: _fade,
-        child: Material(
-          color: Colors.transparent,
-          child: _toastUI(context),
-        ),
+        child: Material(color: Colors.transparent, child: _toastUI(context)),
       ),
     );
 
@@ -211,8 +204,10 @@ class _ToastEntry extends TickerProvider {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded,
-              color: Theme.of(context).primaryColor),
+          Icon(
+            Icons.info_outline_rounded,
+            color: Theme.of(context).primaryColor,
+          ),
           10.horizontalSpace,
           Expanded(
             child: SldsText(

@@ -1,20 +1,49 @@
 {
-  "login": "Login",
-  "@login": {},
-  "logout": "Logout",
-  "@logout": {},
-  "home": "Home",
-  "@home": {},
-  "history": "History",
-  "@history": {},
-  "profile": "Profile",
-  "@profile": {},
-  "language": "Language",
-  "@language": {},
-  "theme": "Theme",
-  "@theme": {},
-  "dark_mode": "Dark Mode",
-  "@dark_mode": {},
-  "press_back_for_exit": "Press back again to exit",
-  "@press_back_for_exit": {}
+    "login":  "Login",
+    "@login":  {
+
+               },
+    "logout":  "Logout",
+    "@logout":  {
+
+                },
+    "home":  "Home",
+    "@home":  {
+
+              },
+    "history":  "History",
+    "@history":  {
+
+                 },
+    "profile":  "Profile",
+    "@profile":  {
+
+                 },
+    "language":  "Language",
+    "@language":  {
+
+                  },
+    "theme":  "Theme",
+    "@theme":  {
+
+               },
+    "dark_mode":  "Dark Mode",
+    "@dark_mode":  {
+
+                   },
+    "press_back_for_exit":  "Press back again to exit",
+    "@press_back_for_exit":  {
+
+                             },
+    "app_title":  "Flutter Template",
+    "username":  "Username",
+    "password":  "Password",
+    "required_field":  "This field is required",
+    "invalid_credentials":  "Unable to sign in with these credentials",
+    "offline_error":  "You are offline",
+    "timeout_error":  "The request timed out. Check its status before retrying.",
+    "generic_error":  "Something went wrong. Please try again.",
+    "startup_failed":  "Unable to start the app",
+    "retry":  "Retry",
+    "not_found":  "Page not found"
 }

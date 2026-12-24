@@ -5,21 +5,23 @@ import 'package:go_router/go_router.dart';
 class NavigationService {
   static GlobalKey<NavigatorState> rootNavigatorKey =
       GlobalKey<NavigatorState>();
-  static BuildContext? get ctx =>
-      RouteConfig.router.routerDelegate.navigatorKey.currentState?.context ??
-      rootNavigatorKey.currentContext;
+  static BuildContext? get ctx => rootNavigatorKey.currentContext;
+
+  String? get currentPath {
+    final context = ctx;
+    if (context == null) return null;
+    return GoRouter.of(context).routerDelegate.currentConfiguration.uri.path;
+  }
 
   List<String> _routes = [];
   List<String> get routes => List.unmodifiable(_routes);
 
-  /// Do not call this method from directly.
-  /// It is handled by route observer
+  /// Called by the route observer; don't call directly.
   void addRoute(String routeName) {
     _routes.add(routeName);
   }
 
-  /// Do not call this method from directly.
-  /// It is handled by route observer
+  /// Called by the route observer; don't call directly.
   void removeRoute(String routeName) {
     if (_routes.isNotEmpty && _routes.last == routeName) {
       _routes.removeLast();
@@ -39,12 +41,10 @@ class NavigationService {
   void popUntil(String targetRoute) {
     if (ctx == null) return;
 
-    Navigator.of(ctx!).popUntil((route) {
-      final name = route.settings.name;
-      return name == targetRoute;
-    });
+    Navigator.of(
+      ctx!,
+    ).popUntil((route) => route.settings.name == targetRoute || route.isFirst);
 
-    // Rebuild the routes list after popping
     final index = _routes.indexOf(targetRoute);
     if (index != -1) {
       _routes = _routes.sublist(0, index + 1);
@@ -54,6 +54,8 @@ class NavigationService {
   void goBack([Object? data]) {
     ctx?.pop(data);
   }
+
+  bool? canPop() => ctx?.canPop();
 
   void pushReplacement(String routeName, {Object? extra}) {
     ctx?.pushReplacementNamed(routeName, extra: extra);
@@ -68,19 +70,36 @@ class NavigationService {
 }
 
 class MyNavigatorObserver extends NavigatorObserver {
+  MyNavigatorObserver(this._navigationService);
+
+  final NavigationService _navigationService;
+
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
-    getIt<NavigationService>().addRoute(
-      route.settings.name ?? "",
-    );
+    _navigationService.addRoute(route.settings.name ?? "");
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPop(route, previousRoute);
-    getIt<NavigationService>().removeRoute(
-      route.settings.name ?? "",
-    );
+    _navigationService.removeRoute(route.settings.name ?? "");
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didRemove(route, previousRoute);
+    _navigationService.removeRoute(route.settings.name ?? "");
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+    if (oldRoute?.settings.name != null) {
+      _navigationService.removeRoute(oldRoute!.settings.name!);
+    }
+    if (newRoute?.settings.name != null) {
+      _navigationService.addRoute(newRoute!.settings.name!);
+    }
   }
 }

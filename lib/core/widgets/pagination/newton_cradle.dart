@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_template/core/widgets/pagination/draw_dot.dart';
 
-import 'swivel_dot.dart';
+import 'package:flutter_template/core/widgets/pagination/swivel_dot.dart';
 
 class NewtonCradle extends StatefulWidget {
   final double size;
   final Color color;
 
-  const NewtonCradle({
-    super.key,
-    required this.size,
-    required this.color,
-  });
+  const NewtonCradle({super.key, required this.size, required this.color});
 
   @override
   State<NewtonCradle> createState() => _NewtonCradleState();
@@ -38,7 +34,7 @@ class _NewtonCradleState extends State<NewtonCradle>
     final Color color = widget.color;
     return AnimatedBuilder(
       animation: _animationController,
-      builder: (_, __) => SizedBox(
+      builder: (_, _) => SizedBox(
         width: widget.size,
         height: widget.size,
         child: Row(
@@ -54,14 +50,8 @@ class _NewtonCradleState extends State<NewtonCradle>
               thirdInterval: 0.30,
               fourthInterval: 0.50,
             ),
-            DrawDot.circular(
-              dotSize: dotSize,
-              color: color,
-            ),
-            DrawDot.circular(
-              dotSize: dotSize,
-              color: color,
-            ),
+            DrawDot.circular(dotSize: dotSize, color: color),
+            DrawDot.circular(dotSize: dotSize, color: color),
             SwivelDot.right(
               color: color,
               controller: _animationController,

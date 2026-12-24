@@ -95,6 +95,7 @@ class _InputButtonState extends State<InputButton>
     if (_debounce != null) {
       _debounce!.cancel();
     }
+    _isEnabled.dispose();
     super.dispose();
   }
 
@@ -115,7 +116,7 @@ class _InputButtonState extends State<InputButton>
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: _isEnabled,
-      builder: (_, isEnabled, __) {
+      builder: (_, isEnabled, _) {
         return InkWell(
           borderRadius: BorderRadius.circular(widget.borderRadius ?? 8.r),
           onTap: widget.onPressed != null ? onTap : null,
@@ -131,7 +132,7 @@ class _InputButtonState extends State<InputButton>
   }
 
   Widget _buildButton(bool enabled) {
-    Color fontColor =
+    final Color fontColor =
         widget.fontColor ??
         (enabled
             ? widget.isOutlined

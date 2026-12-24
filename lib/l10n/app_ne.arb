@@ -1,20 +1,49 @@
 {
-  "login": "लगइन",
-  "@login": {},
-  "logout": "लगआउट",
-  "@logout": {},
-  "home": "घर",
-  "@home": {},
-  "history": "इतिहास",
-  "@history": {},
-  "profile": "प्रोफाइल",
-  "@profile": {},
-  "language": "भाषा",
-  "@language": {},
-  "theme": "विषयवस्तु",
-  "@theme": {},
-  "dark_mode": "गाढा मोड",
-  "@dark_mode": {},
-  "press_back_for_exit": "निस्कन फेरि पछाडि थिच्नुहोस्",
-  "@press_back_for_exit": {}
+    "login":  "लगइन",
+    "@login":  {
+
+               },
+    "logout":  "लगआउट",
+    "@logout":  {
+
+                },
+    "home":  "घर",
+    "@home":  {
+
+              },
+    "history":  "इतिहास",
+    "@history":  {
+
+                 },
+    "profile":  "प्रोफाइल",
+    "@profile":  {
+
+                 },
+    "language":  "भाषा",
+    "@language":  {
+
+                  },
+    "theme":  "विषयवस्तु",
+    "@theme":  {
+
+               },
+    "dark_mode":  "गाढा मोड",
+    "@dark_mode":  {
+
+                   },
+    "press_back_for_exit":  "निस्कन फेरि पछाडि थिच्नुहोस्",
+    "@press_back_for_exit":  {
+
+                             },
+    "app_title":  "फ्लटर टेम्प्लेट",
+    "username":  "प्रयोगकर्ता नाम",
+    "password":  "पासवर्ड",
+    "required_field":  "यो फिल्ड आवश्यक छ",
+    "invalid_credentials":  "यी विवरणबाट साइन इन गर्न सकिएन",
+    "offline_error":  "तपाईं अफलाइन हुनुहुन्छ",
+    "timeout_error":  "अनुरोधको समय सकियो। फेरि प्रयास गर्नुअघि स्थिति जाँच्नुहोस्।",
+    "generic_error":  "केही समस्या भयो। फेरि प्रयास गर्नुहोस्।",
+    "startup_failed":  "एप सुरु गर्न सकिएन",
+    "retry":  "फेरि प्रयास गर्नुहोस्",
+    "not_found":  "पृष्ठ भेटिएन"
 }

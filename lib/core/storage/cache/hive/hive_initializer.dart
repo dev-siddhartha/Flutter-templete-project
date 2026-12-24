@@ -12,33 +12,28 @@ class HiveInitializer {
   final SecureStorageService secureStorage;
 
   HiveInitializer(this.secureStorage);
-
-  //! call this method only at the start of the app [i.e entry point]
-  //! only modify if need to open more boxes
   Future<void> init() async {
     // Documents is exposed to the iOS Files app/Finder; Application Support is not.
     final storageDir = await getApplicationSupportDirectory();
 
     Hive.init(storageDir.path);
 
-    // api_request_handler's CacheService re-inits Hive to Documents on first
-    // request; opening its box here first makes that a no-op (already-open
-    // boxes are returned as-is regardless of the path passed to openBox).
-    await Hive.openBox('api_cache');
+    // Match the package JSON cache box type and keep it in app support.
+    await Hive.openBox<dynamic>('api_cache');
 
-    // encrypted box
     final key = await _getEncryptionKey();
 
-    await Hive.openBox(
+    await Hive.openBox<Object?>(
       HiveBoxes.secure.name,
       encryptionCipher: HiveAesCipher(key),
     );
   }
 
   Future<List<int>> _getEncryptionKey() async {
-    var key = await secureStorage.readSecureData(
-      key: SecureStorageKeys.hiveKey,
-    );
+    final storage = secureStorage;
+    final key = storage is SecureStorageReadFailureAware
+        ? await storage.readSecureDataOrThrow(key: SecureStorageKeys.hiveKey)
+        : await storage.readSecureData(key: SecureStorageKeys.hiveKey);
 
     if (key == null) {
       final newKey = Hive.generateSecureKey();

@@ -10,7 +10,7 @@ extension ThemeEnumExtension on ThemeEnum {
 
   // Static method to convert a formatted string back to the enum
   static ThemeEnum fromFormattedString(String themeString) {
-    String normalizedString = themeString.toLowerCase();
+    final String normalizedString = themeString.toLowerCase();
     return ThemeEnum.values.firstWhere(
       (e) => e.name.toLowerCase() == normalizedString,
       orElse: () => throw ArgumentError('Invalid theme string: $themeString'),

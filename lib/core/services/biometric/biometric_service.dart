@@ -3,5 +3,7 @@ abstract class BiometricService {
   Future<bool> isBiometricAvailable();
 
   /// Prompts the OS biometric UI. Returns false on failure/cancel instead of throwing.
-  Future<bool> authenticate({String reason = 'Please authenticate to continue'});
+  Future<bool> authenticate({
+    String reason = 'Please authenticate to continue',
+  });
 }

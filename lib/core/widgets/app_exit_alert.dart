@@ -7,7 +7,7 @@ class AppExitAlert extends StatefulWidget {
   final Widget child;
   final VoidCallback? onPop;
   final bool isToDisplayExitMessage;
-  final Function()? optionalWillPopFunction;
+  final VoidCallback? optionalWillPopFunction;
 
   const AppExitAlert({
     super.key,
@@ -25,24 +25,22 @@ class _AppExitAlertState extends State<AppExitAlert> {
   DateTime? _lastBackPressTime;
 
   void _showExitToast() {
-    AppToast.showToast(
-      l10(context).press_back_for_exit,
-    );
+    AppToast.showToast(l10(context).press_back_for_exit);
   }
 
-  void _exitApp() {
-    SystemChannels.platform.invokeMethod('SystemNavigator.pop');
+  Future<void> _exitApp() async {
+    await SystemChannels.platform.invokeMethod<void>('SystemNavigator.pop');
   }
 
   Future<void> _handleBackPress() async {
-    DateTime now = DateTime.now();
+    final DateTime now = DateTime.now();
     if (_lastBackPressTime == null ||
         now.difference(_lastBackPressTime!) > const Duration(seconds: 2)) {
       _lastBackPressTime = now;
       _showExitToast();
     } else {
       widget.onPop?.call();
-      _exitApp();
+      await _exitApp();
     }
   }
 
@@ -50,9 +48,9 @@ class _AppExitAlertState extends State<AppExitAlert> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
+      onPopInvokedWithResult: (didPop, result) async {
         if (widget.isToDisplayExitMessage) {
-          _handleBackPress();
+          await _handleBackPress();
         }
         widget.optionalWillPopFunction?.call();
       },

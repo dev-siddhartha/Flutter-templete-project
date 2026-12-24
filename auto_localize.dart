@@ -22,7 +22,7 @@ Future<void> main() async {
   for (final file in dartFiles) {
     var content = await file.readAsString();
 
-    // Skip files that don’t contain autoLocalize at all
+    // Skip files that donâ€™t contain autoLocalize at all
     if (!content.contains('autoLocalize(')) continue;
 
     var modified = false;
@@ -32,7 +32,8 @@ Future<void> main() async {
     /// OR
     /// localize('some string', key: 'string')
     final regex = RegExp(
-        r"""autoLocalize\s*\(\s*(['"])(.+?)\1(?:\s*,\s*key\s*:\s*(['"])(\w+)\3)?\s*\)""");
+      r"""autoLocalize\s*\(\s*(['"])(.+?)\1(?:\s*,\s*key\s*:\s*(['"])(\w+)\3)?\s*\)""",
+    );
     final matches = regex.allMatches(content).toList();
 
     for (final match in matches.reversed) {
@@ -46,7 +47,7 @@ Future<void> main() async {
 
       for (final phMatch in placeholderRegex.allMatches(rawText)) {
         final phName = phMatch.group(1)!;
-        placeholders[phName] = {};
+        placeholders[phName] = <String, Object?>{};
       }
 
       for (final lang in arbData.keys) {
@@ -108,7 +109,7 @@ Future<List<File>> _getAllDartFiles(Directory dir) async {
     files.add(entity);
   }
 
-  log('✅ Found ${files.length} valid Dart files');
+  log('âœ… Found ${files.length} valid Dart files');
   return files;
 }
 

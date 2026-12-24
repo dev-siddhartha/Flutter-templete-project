@@ -34,4 +34,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get press_back_for_exit => 'Press back again to exit';
+
+  @override
+  String get app_title => 'Flutter Template';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get required_field => 'This field is required';
+
+  @override
+  String get invalid_credentials => 'Unable to sign in with these credentials';
+
+  @override
+  String get offline_error => 'You are offline';
+
+  @override
+  String get timeout_error =>
+      'The request timed out. Check its status before retrying.';
+
+  @override
+  String get generic_error => 'Something went wrong. Please try again.';
+
+  @override
+  String get startup_failed => 'Unable to start the app';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get not_found => 'Page not found';
 }

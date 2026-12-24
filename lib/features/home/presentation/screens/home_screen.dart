@@ -14,13 +14,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBarWidget(
-        title: l10(context).home,
-        showBackButton: false,
-      ),
-      body: Center(
-        child: SldsText(l10(context).home),
-      ),
+      appBar: AppBarWidget(title: l10(context).home, showBackButton: false),
+      body: Center(child: SldsText(l10(context).home)),
     );
   }
 }

@@ -1,20 +1,49 @@
 {
-  "login": "تسجيل الدخول",
-  "@login": {},
-  "logout": "تسجيل الخروج",
-  "@logout": {},
-  "home": "المنزل",
-  "@home": {},
-  "history": "التاريخ",
-  "@history": {},
-  "profile": "الملف الشخصي",
-  "@profile": {},
-  "language": "لغة",
-  "@language": {},
-  "theme": "سمة",
-  "@theme": {},
-  "dark_mode": "الوضع المظلم",
-  "@dark_mode": {},
-  "press_back_for_exit": "اضغط للخلف مرة أخرى للخروج",
-  "@press_back_for_exit": {}
+    "login":  "تسجيل الدخول",
+    "@login":  {
+
+               },
+    "logout":  "تسجيل الخروج",
+    "@logout":  {
+
+                },
+    "home":  "المنزل",
+    "@home":  {
+
+              },
+    "history":  "التاريخ",
+    "@history":  {
+
+                 },
+    "profile":  "الملف الشخصي",
+    "@profile":  {
+
+                 },
+    "language":  "لغة",
+    "@language":  {
+
+                  },
+    "theme":  "سمة",
+    "@theme":  {
+
+               },
+    "dark_mode":  "الوضع المظلم",
+    "@dark_mode":  {
+
+                   },
+    "press_back_for_exit":  "اضغط للخلف مرة أخرى للخروج",
+    "@press_back_for_exit":  {
+
+                             },
+    "app_title":  "قالب فلاتر",
+    "username":  "اسم المستخدم",
+    "password":  "كلمة المرور",
+    "required_field":  "هذا الحقل مطلوب",
+    "invalid_credentials":  "تعذر تسجيل الدخول بهذه البيانات",
+    "offline_error":  "أنت غير متصل بالإنترنت",
+    "timeout_error":  "انتهت مهلة الطلب. تحقق من حالته قبل إعادة المحاولة.",
+    "generic_error":  "حدث خطأ. يرجى المحاولة مرة أخرى.",
+    "startup_failed":  "تعذر بدء التطبيق",
+    "retry":  "إعادة المحاولة",
+    "not_found":  "الصفحة غير موجودة"
 }

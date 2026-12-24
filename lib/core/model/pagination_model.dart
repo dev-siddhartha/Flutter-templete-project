@@ -1,69 +1,59 @@
+import 'package:flutter_template/core/extensions/base_api_extension.dart';
+import 'package:flutter_template/core/type_defs.dart';
+
 class PaginationModel<T> {
-  Page? page;
-  List<T>? data;
+  PaginationModel({required this.page, required Iterable<T> data})
+    : data = List.unmodifiable(data);
+  final Page page;
+  final List<T> data;
 
-  PaginationModel({this.page, this.data});
-
-  factory PaginationModel.fromJson(
-    Map<String, dynamic> json,
-    T Function(Map<String, dynamic>) fromJsonT,
+  static PaginationModel<T>? fromJson<T>(
+    JsonMap json,
+    T? Function(JsonMap) fromJson,
   ) {
-    return PaginationModel<T>(
-      page: json['page'] != null ? Page.fromJson(json['page']) : null,
-      data: json['data'] != null
-          ? List<T>.from((json['data'] as List).map((e) => fromJsonT(e)))
-          : [],
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'page': page?.toJson(),
-      'data': data?.map((e) {
-        if (e is JsonSerializable) return e.toJson();
-        throw Exception('Model does not implement toJson');
-      }).toList(),
-    };
+    final metadata = json['page'];
+    if (metadata is! JsonMap) return null;
+    final page = Page.fromJson(metadata);
+    final data = successDataOnList(data: json, fromJson: fromJson);
+    if (page == null || data == null) return null;
+    return PaginationModel(page: page, data: data);
   }
 }
 
 class Page {
-  int? totalPage;
-  int? totalElement;
-  bool? last;
-  bool? first;
-  int? pageNumber;
-  int? pageSize;
+  const Page({
+    required this.pageNumber,
+    required this.totalPage,
+    required this.totalElement,
+    required this.first,
+    required this.last,
+    required this.pageSize,
+  });
+  final int pageNumber;
+  final int totalPage;
+  final int totalElement;
+  final bool first;
+  final bool last;
+  final int pageSize;
 
-  Page(
-      {this.totalPage,
-      this.totalElement,
-      this.last,
-      this.first,
-      this.pageNumber,
-      this.pageSize});
-
-  Page.fromJson(Map<String, dynamic> json) {
-    totalPage = json['totalPage'];
-    totalElement = json['totalElement'];
-    last = json['last'];
-    first = json['first'];
-    pageNumber = json['pageNumber'];
-    pageSize = json['pageSize'];
+  static Page? fromJson(JsonMap json) {
+    if (json case {
+      'pageNumber': final int page,
+      'totalPage': final int pages,
+      'totalElement': final int total,
+      'first': final bool isFirst,
+      'last': final bool isLast,
+      'pageSize': final int size,
+    } when page >= 0 && pages >= 0 && total >= 0 && size >= 0) {
+      return Page(
+        pageNumber: page,
+        totalPage: pages,
+        totalElement: total,
+        first: isFirst,
+        last: isLast,
+        pageSize: size,
+      );
+    }
+    return null;
   }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['totalPage'] = totalPage;
-    data['totalElement'] = totalElement;
-    data['last'] = last;
-    data['first'] = first;
-    data['pageNumber'] = pageNumber;
-    data['pageSize'] = pageSize;
-    return data;
-  }
-}
-
-abstract class JsonSerializable {
-  Map<String, dynamic> toJson();
 }

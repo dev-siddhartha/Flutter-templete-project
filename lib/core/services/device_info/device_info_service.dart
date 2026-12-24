@@ -1,4 +1,5 @@
-import 'dart:io' if (dart.library.html) '../../utils/io_platform_stub.dart'
+import 'dart:io'
+    if (dart.library.html) '../../utils/io_platform_stub.dart'
     as io;
 
 import 'package:device_info_plus/device_info_plus.dart';
@@ -13,19 +14,22 @@ class DeviceInfoService {
   static final DeviceInfoPlugin _deviceInfoPlugin = DeviceInfoPlugin();
 
   static Future<DeviceInfoModel> getDeviceInfo() async {
-    String? identifier = await UniqueDeviceIdentifier.getUniqueIdentifier();
+    final String? identifier =
+        await UniqueDeviceIdentifier.getUniqueIdentifier();
     final PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
     late DeviceInfoModel deviceInfoModel;
 
-    String appName = packageInfo.appName;
-    String appInstallerStore = packageInfo.installerStore ?? "";
-    String appPackageName = packageInfo.packageName;
-    String appBuildSignature = packageInfo.buildSignature;
-    String appVersion = '${packageInfo.version}+${packageInfo.buildNumber}';
+    final String appName = packageInfo.appName;
+    final String appInstallerStore = packageInfo.installerStore ?? "";
+    final String appPackageName = packageInfo.packageName;
+    final String appBuildSignature = packageInfo.buildSignature;
+    final String appVersion =
+        '${packageInfo.version}+${packageInfo.buildNumber}';
 
     if (kIsWeb) {
-      WebBrowserInfo webBrowserInfo = await _deviceInfoPlugin.webBrowserInfo;
+      final WebBrowserInfo webBrowserInfo =
+          await _deviceInfoPlugin.webBrowserInfo;
 
       deviceInfoModel = DeviceInfoModel(
         deviceModel: webBrowserInfo.browserName.name,
@@ -45,7 +49,7 @@ class DeviceInfoService {
       );
       return deviceInfoModel;
     } else if (io.Platform.isAndroid) {
-      AndroidDeviceInfo androidInfo = await _deviceInfoPlugin.androidInfo;
+      final AndroidDeviceInfo androidInfo = await _deviceInfoPlugin.androidInfo;
       deviceInfoModel = DeviceInfoModel(
         deviceModel: androidInfo.model,
         deviceOs: "Android",
@@ -65,7 +69,7 @@ class DeviceInfoService {
 
       return deviceInfoModel;
     } else {
-      IosDeviceInfo iosDeviceInfo = await _deviceInfoPlugin.iosInfo;
+      final IosDeviceInfo iosDeviceInfo = await _deviceInfoPlugin.iosInfo;
       deviceInfoModel = DeviceInfoModel(
         deviceModel: iosDeviceInfo.model,
         deviceOs: "iOS",
@@ -93,11 +97,7 @@ class DeviceParserModel {
   String? deviceOsName;
   String? deviceBrand;
 
-  DeviceParserModel({
-    this.deviceName,
-    this.deviceOsName,
-    this.deviceBrand,
-  });
+  DeviceParserModel({this.deviceName, this.deviceOsName, this.deviceBrand});
 
   factory DeviceParserModel.fromCustomString(String raw) {
     final parts = raw.split('%%');

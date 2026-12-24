@@ -1,13 +1,7 @@
-enum ParseType {
-  int,
-  double,
-  bool,
-  string,
-  num,
-}
+enum ParseType { int, double, bool, string, num }
 
 class ParseService {
-  static dynamic parseData(dynamic data, {required ParseType type}) {
+  static Object? parseData(Object? data, {required ParseType type}) {
     if (data == null) return null;
 
     switch (type) {
@@ -24,7 +18,7 @@ class ParseService {
     }
   }
 
-  static num? _toNum(dynamic data) {
+  static num? _toNum(Object? data) {
     if (data == null) return null;
 
     if (data is num) return data;
@@ -40,7 +34,7 @@ class ParseService {
     return null;
   }
 
-  static int? _toInt(dynamic data) {
+  static int? _toInt(Object? data) {
     if (data == null) return null;
 
     if (data is int) return data;
@@ -51,7 +45,7 @@ class ParseService {
     return null;
   }
 
-  static double? _toDouble(dynamic data) {
+  static double? _toDouble(Object? data) {
     if (data == null) return null;
 
     if (data is double) return data;
@@ -62,7 +56,7 @@ class ParseService {
     return null;
   }
 
-  static bool? _toBool(dynamic data) {
+  static bool? _toBool(Object? data) {
     if (data == null) return null;
 
     if (data is bool) return data;
@@ -80,8 +74,8 @@ class ParseService {
       return data == 1 || data == 1.0
           ? true
           : data == 0 || data == 0.0
-              ? false
-              : null;
+          ? false
+          : null;
     }
 
     return null;

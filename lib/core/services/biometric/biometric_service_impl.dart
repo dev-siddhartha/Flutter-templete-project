@@ -13,12 +13,8 @@ class BiometricServiceImpl extends BiometricService {
       final canCheckBiometrics = await _localAuth.canCheckBiometrics;
       final isDeviceSupported = await _localAuth.isDeviceSupported();
       return canCheckBiometrics && isDeviceSupported;
-    } catch (e, stackTrace) {
-      AppLogger.error(
-        'Failed to check biometric availability',
-        error: e,
-        stackTrace: stackTrace,
-      );
+    } catch (e) {
+      AppLogger.error('Failed to check biometric availability', error: e);
       return false;
     }
   }
@@ -33,12 +29,8 @@ class BiometricServiceImpl extends BiometricService {
         biometricOnly: true,
         persistAcrossBackgrounding: true,
       );
-    } catch (e, stackTrace) {
-      AppLogger.error(
-        'Biometric authentication failed',
-        error: e,
-        stackTrace: stackTrace,
-      );
+    } catch (e) {
+      AppLogger.error('Biometric authentication failed', error: e);
       return false;
     }
   }

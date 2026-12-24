@@ -14,8 +14,7 @@ class AppTokenSet {
   static SldsTokenSet light() =>
       SldsTokenSet.light(palette: AppPalette.palette);
 
-  static SldsTokenSet dark() =>
-      SldsTokenSet.dark(palette: AppPalette.palette);
+  static SldsTokenSet dark() => SldsTokenSet.dark(palette: AppPalette.palette);
 
   static SldsTokenSet highContrast() =>
       SldsTokenSet.highContrast(palette: AppPalette.palette);

@@ -1,9 +1,6 @@
-abstract class AbsFirebaseService {
-  Future<void> initializeFirebase() async {}
-
-  Future<void> initializeFirebaseNotification() async {}
-
-  Future<void> initializeFirebaseCrashlytics() async {}
-
+abstract interface class AbsFirebaseService {
+  Future<void> initializeFirebase();
+  Future<void> initializeFirebaseNotification();
+  Future<void> initializeFirebaseCrashlytics();
   Future<String> getFcmToken();
 }

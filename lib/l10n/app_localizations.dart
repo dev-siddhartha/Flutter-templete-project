@@ -153,6 +153,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Press back again to exit'**
   String get press_back_for_exit;
+
+  /// No description provided for @app_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Flutter Template'**
+  String get app_title;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @required_field.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get required_field;
+
+  /// No description provided for @invalid_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to sign in with these credentials'**
+  String get invalid_credentials;
+
+  /// No description provided for @offline_error.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline'**
+  String get offline_error;
+
+  /// No description provided for @timeout_error.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Check its status before retrying.'**
+  String get timeout_error;
+
+  /// No description provided for @generic_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get generic_error;
+
+  /// No description provided for @startup_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to start the app'**
+  String get startup_failed;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get not_found;
 }
 
 class _AppLocalizationsDelegate

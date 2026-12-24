@@ -22,14 +22,17 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     this.color,
     this.height,
     this.borderSide,
-  }) : assert((customTitle == null) || (title == null),
-            "Provide either title or customTitle");
+  }) : assert(
+         (customTitle == null) || (title == null),
+         "Provide either title or customTitle",
+       );
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: borderSide ??
+        border:
+            borderSide ??
             Border(
               bottom: BorderSide(
                 width: 1,
@@ -42,13 +45,10 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
         centerTitle: centerTitle,
         leading: showBackButton ? const BackButtonWidget() : null,
         automaticallyImplyLeading: false,
-        title: customTitle ??
+        title:
+            customTitle ??
             (title != null
-                ? SldsText(
-                    title!,
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w500,
-                  )
+                ? SldsText(title!, fontSize: 18.sp, fontWeight: FontWeight.w500)
                 : null),
         actions: [...?actions, 10.horizontalSpace],
       ),
@@ -65,10 +65,9 @@ class BackButtonWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Padding(
-        padding: EdgeInsets.only(left: 12),
-        child: Icon(
-          Icons.arrow_back_ios,
-        )).onTap(() {
+      padding: EdgeInsets.only(left: 12),
+      child: Icon(Icons.arrow_back_ios),
+    ).onTap(() {
       /// so that i can navigate from tab to tab in home screen
       Navigator.maybePop(context);
     });

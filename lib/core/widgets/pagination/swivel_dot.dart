@@ -46,48 +46,38 @@ class SwivelDot extends StatelessWidget {
           visible: controller.value <= thirdInterval,
           child: Transform.rotate(
             origin: rotationOrigin,
-            angle: Tween<double>(
-              begin: 0.0,
-              end: left ? math.pi / 5 : -math.pi / 5,
-            )
-                .animate(
-                  CurvedAnimation(
-                    parent: controller,
-                    curve: Interval(
-                      firstInterval,
-                      secondInterval,
-                    ),
-                  ),
-                )
-                .value,
-            child: DrawDot.circular(
-              color: color,
-              dotSize: dotSize,
-            ),
+            angle:
+                Tween<double>(
+                      begin: 0.0,
+                      end: left ? math.pi / 5 : -math.pi / 5,
+                    )
+                    .animate(
+                      CurvedAnimation(
+                        parent: controller,
+                        curve: Interval(firstInterval, secondInterval),
+                      ),
+                    )
+                    .value,
+            child: DrawDot.circular(color: color, dotSize: dotSize),
           ),
         ),
         Visibility(
           visible: controller.value >= thirdInterval,
           child: Transform.rotate(
             origin: rotationOrigin,
-            angle: Tween<double>(
-              begin: left ? math.pi / 5 : -math.pi / 5,
-              end: 0.0,
-            )
-                .animate(
-                  CurvedAnimation(
-                    parent: controller,
-                    curve: Interval(
-                      thirdInterval,
-                      fourthInterval,
-                    ),
-                  ),
-                )
-                .value,
-            child: DrawDot.circular(
-              color: color,
-              dotSize: dotSize,
-            ),
+            angle:
+                Tween<double>(
+                      begin: left ? math.pi / 5 : -math.pi / 5,
+                      end: 0.0,
+                    )
+                    .animate(
+                      CurvedAnimation(
+                        parent: controller,
+                        curve: Interval(thirdInterval, fourthInterval),
+                      ),
+                    )
+                    .value,
+            child: DrawDot.circular(color: color, dotSize: dotSize),
           ),
         ),
       ],

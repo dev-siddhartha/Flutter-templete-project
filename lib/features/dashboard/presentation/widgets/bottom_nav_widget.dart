@@ -1,5 +1,6 @@
 import 'dart:io'
-    if (dart.library.html) '../../../../core/utils/io_platform_stub.dart' as io;
+    if (dart.library.html) '../../../../core/utils/io_platform_stub.dart'
+    as io;
 
 import 'package:flutter_template/core/utils/app_imports.dart';
 import 'package:flutter_template/core/utils/localization/localization_service.dart';
@@ -8,8 +9,11 @@ class BottomNavWidget extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTabSelected;
 
-  const BottomNavWidget(
-      {super.key, required this.currentIndex, required this.onTabSelected});
+  const BottomNavWidget({
+    super.key,
+    required this.currentIndex,
+    required this.onTabSelected,
+  });
 
   @override
   BottomNavWidgetState createState() => BottomNavWidgetState();
@@ -26,7 +30,7 @@ class BottomNavWidgetState extends State<BottomNavWidget> {
             blurRadius: 6.0,
             spreadRadius: 3.0,
             color: Colors.black.withAlpha(50),
-          )
+          ),
         ],
         borderRadius: BorderRadius.circular(10.r),
         color: context.isDark ? AppColors.grey[800] : AppColors.grey[200],
@@ -34,9 +38,7 @@ class BottomNavWidgetState extends State<BottomNavWidget> {
       child: BottomAppBar(
         elevation: 20.r,
         height: io.Platform.isIOS ? 60.h : 70.h,
-        padding: EdgeInsets.symmetric(
-          horizontal: 5.w,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 5.w),
         shadowColor: Colors.transparent,
         notchMargin: 6.h,
         shape: const CircularNotchedRectangle(),
@@ -73,8 +75,11 @@ class BottomNavWidgetState extends State<BottomNavWidget> {
     );
   }
 
-  InkWell _buildNavItem(
-      {required String label, required IconData icon, required int index}) {
+  InkWell _buildNavItem({
+    required String label,
+    required IconData icon,
+    required int index,
+  }) {
     final isSelected = widget.currentIndex == index;
     return InkWell(
       onTap: () => widget.onTabSelected(index),
@@ -90,8 +95,8 @@ class BottomNavWidgetState extends State<BottomNavWidget> {
             color: isSelected
                 ? AppColors.primaryColor
                 : context.isDark
-                    ? AppColors.grey[300]
-                    : AppColors.grey[800],
+                ? AppColors.grey[300]
+                : AppColors.grey[800],
           ),
           SldsText(
             label,
@@ -99,8 +104,8 @@ class BottomNavWidgetState extends State<BottomNavWidget> {
             color: isSelected
                 ? AppColors.primaryColor
                 : context.isDark
-                    ? AppColors.grey[300]
-                    : AppColors.grey[800],
+                ? AppColors.grey[300]
+                : AppColors.grey[800],
           ),
         ],
       ),

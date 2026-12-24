@@ -1,0 +1,13 @@
+﻿# Replace the example group with the real project's designated reviewers.
+[Security]
+/lib/app/ @your-group/security-reviewers
+/lib/core/session/ @your-group/security-reviewers
+/lib/core/utils/secure_storage/ @your-group/security-reviewers
+/lib/core/services/network_service/ @your-group/security-reviewers
+/lib/features/auth/ @your-group/security-reviewers
+/android/ @your-group/security-reviewers
+/ios/ @your-group/security-reviewers
+/pubspec.yaml @your-group/security-reviewers
+/pubspec.lock @your-group/security-reviewers
+/.gitlab-ci.yml @your-group/security-reviewers
+/scripts/release.sh @your-group/security-reviewers

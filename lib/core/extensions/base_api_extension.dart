@@ -1,50 +1,29 @@
-import 'dart:developer';
+import 'package:flutter_template/core/type_defs.dart';
 
 T? successDataOnMap<T>({
-  required Map<String, dynamic> data,
-  required T Function(Map<String, dynamic> data) fromJson,
+  required JsonMap data,
+  required T? Function(JsonMap) fromJson,
 }) {
-  final l = data['data'];
-
-  /// if no response at all
-  if (l == null || l is! Map) {
-    return null;
-  }
-
-  final formatedData = l['data'];
-
-  /// if data key is empty
-  if (formatedData == null ||
-      formatedData is! Map<String, dynamic> ||
-      formatedData.isEmpty) {
-    return null;
-  }
-
-  return fromJson(formatedData);
+  final response = data.containsKey('data') ? data['data'] : data;
+  if (response is! JsonMap) return null;
+  final nested = response['data'];
+  return fromJson(nested is JsonMap ? nested : response);
 }
 
 List<T>? successDataOnList<T>({
-  required Map<String, dynamic> data,
-  required T Function(Map<String, dynamic> data) fromJson,
+  required JsonMap data,
+  required T? Function(JsonMap) fromJson,
 }) {
-  final l = data['data'];
+  final response = data['data'];
+  final Object? list = response is JsonMap ? response['data']: response;
+  if (list is! List<Object?>) return null;
 
-  /// if no response at all
-  if (l == null || l is! Map) return null;
-  final formatedData = l['data'];
-
-  /// if data key is empty
-  if (formatedData == null || formatedData is! List || formatedData.isEmpty) {
-    return null;
+  final items = <T>[];
+  for (final item in list) {
+    if (item is! JsonMap) return null;
+    final parsed = fromJson(item);
+    if (parsed == null) return null;
+    items.add(parsed);
   }
-
-  try {
-    return formatedData
-        .whereType<Map<String, dynamic>>()
-        .map(fromJson)
-        .toList();
-  } catch (e) {
-    log(e.toString());
-    return null;
-  }
+  return List.unmodifiable(items);
 }

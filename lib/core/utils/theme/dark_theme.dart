@@ -129,9 +129,7 @@ class DarkTheme {
     disabledBorder: globalBorder(color: AppColors.grey[800]),
     focusedErrorBorder: globalBorder(color: AppColors.error[400]),
     errorStyle: TextStyle(color: AppColors.error[400]),
-    hintStyle: TextStyle(
-      color: AppColors.darkTextTertiary,
-    ),
+    hintStyle: TextStyle(color: AppColors.darkTextTertiary),
     labelStyle: TextStyle(color: AppColors.darkTextSecondary),
     helperStyle: TextStyle(color: AppColors.darkTextTertiary),
     fillColor: AppColors.darkSurfaceVariant,
@@ -159,16 +157,16 @@ class DarkTheme {
 
   static BottomNavigationBarThemeData darkBottomNavigationBarTheme =
       BottomNavigationBarThemeData(
-    backgroundColor: AppColors.darkSurface,
-    selectedItemColor: AppColors.primary[400],
-    unselectedItemColor: AppColors.darkTextSecondary,
-    selectedIconTheme: IconThemeData(color: AppColors.primary[400]),
-    unselectedIconTheme: IconThemeData(color: AppColors.darkTextSecondary),
-    selectedLabelStyle: TextStyle(color: AppColors.primary[400]),
-    unselectedLabelStyle: TextStyle(color: AppColors.darkTextSecondary),
-    type: BottomNavigationBarType.fixed,
-    elevation: 8,
-  );
+        backgroundColor: AppColors.darkSurface,
+        selectedItemColor: AppColors.primary[400],
+        unselectedItemColor: AppColors.darkTextSecondary,
+        selectedIconTheme: IconThemeData(color: AppColors.primary[400]),
+        unselectedIconTheme: IconThemeData(color: AppColors.darkTextSecondary),
+        selectedLabelStyle: TextStyle(color: AppColors.primary[400]),
+        unselectedLabelStyle: TextStyle(color: AppColors.darkTextSecondary),
+        type: BottomNavigationBarType.fixed,
+        elevation: 8,
+      );
 
   static DividerThemeData darkDividerTheme = DividerThemeData(
     color: AppColors.darkSurfaceVariant,
@@ -179,9 +177,7 @@ class DarkTheme {
   static CardTheme darkCardTheme = CardTheme(
     color: AppColors.darkSurfaceVariant,
     elevation: 0,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
 
   static DialogTheme darkDialogTheme = DialogTheme(

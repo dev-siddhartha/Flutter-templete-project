@@ -1,0 +1,5 @@
+{
+  "app_env": "APP_ENVIRONMENT",
+  "base_url": "REPLACE WITH YOUR HTTPS BASE URL",
+  "third_party_base_url": ""
+}

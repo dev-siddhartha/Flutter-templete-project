@@ -10,8 +10,8 @@ import 'package:pull_to_refresh/pull_to_refresh.dart';
 /// [showCradleFooter]: true by default, shows the cradle animation while
 /// fetching the next page.
 class PaginationWidget extends StatefulWidget {
-  final Function() onRefresh;
-  final Function()? onLoading;
+  final Future<void> Function() onRefresh;
+  final Future<void> Function()? onLoading;
   final Widget child;
   final bool showRefresh;
   final ScrollController? scrollController;
@@ -50,16 +50,17 @@ class _PaginationWidgetState extends State<PaginationWidget> {
       enablePullUp: widget.onLoading != null,
       enablePullDown: widget.showRefresh,
       onRefresh: () async {
-        widget.onRefresh();
-        _refreshController.refreshCompleted();
+        await widget.onRefresh();
+        if (mounted) _refreshController.refreshCompleted();
       },
       onLoading: widget.onLoading == null
           ? null
           : () async {
-              widget.onLoading!();
-              _refreshController.loadComplete();
+              await widget.onLoading!();
+              if (mounted) _refreshController.loadComplete();
             },
-      header: widget.header ??
+      header:
+          widget.header ??
           WaterDropHeader(
             complete: const SizedBox(),
             waterDropColor: Theme.of(context).brightness == Brightness.light
@@ -68,7 +69,9 @@ class _PaginationWidgetState extends State<PaginationWidget> {
             idleIcon: Icon(
               Icons.autorenew,
               size: 15,
-              color: context.isDark ? AppColors.blackColor : AppColors.whiteColor,
+              color: context.isDark
+                  ? AppColors.blackColor
+                  : AppColors.whiteColor,
             ),
           ),
       footer: CustomFooter(
@@ -83,7 +86,7 @@ class _PaginationWidgetState extends State<PaginationWidget> {
           } else if (mode == LoadStatus.loading) {
             body = NewtonCradle(size: 50.w, color: context.primaryColor);
           } else if (mode == LoadStatus.failed) {
-            body = const SldsText("Load Failed! Click retry!");
+            body = SldsText(AppLocalizations.of(context)!.generic_error);
           } else if (mode == LoadStatus.canLoading) {
             body = NewtonCradle(size: 50.w, color: context.primaryColor);
           } else {

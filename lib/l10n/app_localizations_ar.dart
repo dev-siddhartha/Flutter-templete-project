@@ -34,4 +34,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get press_back_for_exit => 'اضغط للخلف مرة أخرى للخروج';
+
+  @override
+  String get app_title => 'قالب فلاتر';
+
+  @override
+  String get username => 'اسم المستخدم';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get required_field => 'هذا الحقل مطلوب';
+
+  @override
+  String get invalid_credentials => 'تعذر تسجيل الدخول بهذه البيانات';
+
+  @override
+  String get offline_error => 'أنت غير متصل بالإنترنت';
+
+  @override
+  String get timeout_error =>
+      'انتهت مهلة الطلب. تحقق من حالته قبل إعادة المحاولة.';
+
+  @override
+  String get generic_error => 'حدث خطأ. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get startup_failed => 'تعذر بدء التطبيق';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get not_found => 'الصفحة غير موجودة';
 }

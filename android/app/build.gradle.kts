@@ -65,13 +65,7 @@ android {
 
     buildTypes {
         release {
-            // TODO: create android/key.properties (see key.properties.example) for a real
-            // release signature. Falls back to the debug keystore until then.
-            signingConfig = if (hasReleaseSigning) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -87,6 +81,10 @@ android {
             applicationIdSuffix = ".dev"
         }
         
+        create("uat") {
+            resValue("string", "app_name", "Flutter UAT")
+            applicationIdSuffix = ".uat"
+        }
         create("prod") {
             resValue("string", "app_name", "Flutter Prod")
         }
@@ -101,4 +99,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.project.path == ":app" && it.name.contains("Release", ignoreCase = true) } && !hasReleaseSigning) {
+        throw GradleException("Release signing requires android/key.properties")
+    }
 }
