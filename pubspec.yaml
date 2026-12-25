@@ -82,6 +82,8 @@ dependencies:
   device_info_plus: ^13.2.0
   unique_device_identifier: ^2.1.0 # for getting unique identifier. used for assigning fingerprint
   package_info_plus: ^10.2.1 # for getting package name. used for force update
+  # best-effort root, jailbreak, emulator, debugger and instrumentation signals
+  jailbreak_root_detection: ^1.2.0+1
 
   connectivity_plus: ^7.3.1
 

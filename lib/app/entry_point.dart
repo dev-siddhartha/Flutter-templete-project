@@ -9,6 +9,7 @@ import 'package:flutter_template/app/router/route_config.dart';
 import 'package:flutter_template/core/constants/environment_config.dart';
 import 'package:flutter_template/core/cubits/language_cubit/language_cubit.dart';
 import 'package:flutter_template/core/cubits/theme_cubit/theme_cubit.dart';
+import 'package:flutter_template/core/services/device_integrity/device_integrity_logger.dart';
 import 'package:flutter_template/core/services/firebase/firebase_service.dart';
 import 'package:flutter_template/core/services/network_service/network_service.dart';
 import 'package:flutter_template/core/services/notification/notification_navigation_service.dart';
@@ -39,6 +40,7 @@ class EntryPoint {
         throw StateError("Build flavor and entry point mismatch");
       }
       await configureDependencies();
+      getIt<DeviceIntegrityLogger>().start();
       getIt<KeepItemsOnDevice>().start();
       final settings = getIt<EnvironmentConfig>();
       if (settings.appEnvironment != envType.name) {

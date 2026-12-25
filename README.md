@@ -72,9 +72,16 @@ errors, so a temporary storage failure cannot be treated as an empty session
 or cause a replacement Hive encryption key to be generated. Session cleanup
 invalidates in-memory access first and clears related persisted state.
 
-The template does not include root, jailbreak, tamper, or other RASP checks.
-Decide whether the adopting app needs device-integrity checks from its threat
-model, then add them to the central route-guard flow described in the guide.
+The template runs best-effort device-integrity probes on Android and iOS at
+launch and when the app resumes. `DeviceIntegrityLogger` logs detected signal
+names and check failures only. It never blocks startup, sign-in, navigation or
+API requests, and it does not send results to a server. The checks cover the
+plugin's root/jailbreak, emulator, debugger, developer-mode, external-storage
+and common instrumentation signals. They are heuristic and can produce false
+positives; the package asks adopters to validate results on physical devices.
+This is not a complete RASP or a server-verifiable integrity attestation.
+Adopting apps must define their own policy and connect it to the central route
+guard only after security-owner review.
 
 ### Networking and images
 

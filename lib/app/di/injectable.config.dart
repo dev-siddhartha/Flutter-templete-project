@@ -24,6 +24,8 @@ import 'package:flutter_template/core/services/biometric/biometric_service.dart'
     as _i343;
 import 'package:flutter_template/core/services/biometric/biometric_service_impl.dart'
     as _i45;
+import 'package:flutter_template/core/services/device_integrity/device_integrity_logger.dart'
+    as _i778;
 import 'package:flutter_template/core/services/firebase/firebase_service.dart'
     as _i646;
 import 'package:flutter_template/core/services/firebase/firebase_service_impl.dart'
@@ -33,7 +35,7 @@ import 'package:flutter_template/core/services/network_service/network_service.d
 import 'package:flutter_template/core/services/network_service/network_service_impl.dart'
     as _i729;
 import 'package:flutter_template/core/services/notification/notification_service.dart'
-    as _i314;
+    as _i722;
 import 'package:flutter_template/core/session/session_store.dart' as _i425;
 import 'package:flutter_template/core/session/sign_in_session.dart' as _i499;
 import 'package:flutter_template/core/session/sign_in_session_impl.dart'
@@ -42,10 +44,11 @@ import 'package:flutter_template/core/storage/cache/hive/hive_initializer.dart'
     as _i225;
 import 'package:flutter_template/core/utils/localization/localization_service.dart'
     as _i461;
+import 'package:flutter_template/core/utils/navigation_service.dart' as _i561;
+import 'package:flutter_template/core/utils/secure_storage/keep_items_on_device.dart'
+    as _i169;
 import 'package:flutter_template/core/utils/secure_storage/secure_storage_module.dart'
     as _i388;
-import 'package:flutter_template/core/utils/secure_storage/keep_items_on_device.dart'
-    as _i614;
 import 'package:flutter_template/core/utils/secure_storage/secure_storage_service.dart'
     as _i106;
 import 'package:flutter_template/core/utils/secure_storage/secure_storage_service_impl.dart'
@@ -94,27 +97,31 @@ extension GetItInjectableX on _i174.GetIt {
       preResolve: true,
     );
     gh.singleton<_i930.EnvironmentConfig>(() => _i930.EnvironmentConfig());
+    gh.lazySingleton<_i778.DeviceIntegrityLogger>(
+      () => _i778.DeviceIntegrityLogger(),
+    );
+    gh.lazySingleton<_i722.NotificationService>(
+      () => _i722.NotificationService(),
+    );
     gh.lazySingleton<_i461.LocalizationService>(
       () => _i461.LocalizationService(),
     );
+    gh.lazySingleton<_i561.NavigationService>(() => _i561.NavigationService());
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => secureStorageModule.secureprefs,
     );
     gh.lazySingleton<_i343.BiometricService>(() => _i45.BiometricServiceImpl());
-    gh.lazySingleton<_i314.NotificationService>(
-      () => _i314.NotificationService(),
-    );
-    gh.lazySingleton<_i646.AbsFirebaseService>(
-      () => _i1012.FirebaseServiceImpl(gh<_i314.NotificationService>()),
-    );
     gh.lazySingleton<_i698.SharedPrefsService>(
       () => _i440.SharedPrefsServiceImpl(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i646.AbsFirebaseService>(
+      () => _i1012.FirebaseServiceImpl(gh<_i722.NotificationService>()),
     );
     gh.lazySingleton<_i106.SecureStorageService>(
       () => _i165.SecureStorageServiceImpl(gh<_i558.FlutterSecureStorage>()),
     );
-    gh.lazySingleton<_i614.KeepItemsOnDevice>(
-      () => _i614.KeepItemsOnDevice(gh<_i106.SecureStorageService>()),
+    gh.lazySingleton<_i169.KeepItemsOnDevice>(
+      () => _i169.KeepItemsOnDevice(gh<_i106.SecureStorageService>()),
     );
     gh.singleton<_i225.HiveInitializer>(
       () => _i225.HiveInitializer(gh<_i106.SecureStorageService>()),
