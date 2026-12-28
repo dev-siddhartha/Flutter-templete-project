@@ -55,11 +55,6 @@ app.*.map.json
 config_dev.json
 config_uat.json
 config_prod.json
-docs/
-!docs/flutter_architecture_guide.md
-!docs/flutter_template_architecture_guide.md
-!docs/design_system.md
-!docs/testing.md
 
 # Firebase configuration
 android/app/src/*/google-services.json
