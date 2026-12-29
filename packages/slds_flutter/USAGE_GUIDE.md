@@ -214,7 +214,7 @@ SldsTheme(
 
 The 3-layer color system lets you change a raw palette shade and have it propagate automatically through every semantic token that references it.
 
-**`SldsPalette`** (`lib/src/tokens/slds_palette.dart`) has 10 `SldsColorSwatch` fields — `primary`, `neutral`, `red`, `green`, `teal`, `blue`, `orange`, `purple`, `maroon`, `darkSubtle` — each a shade map (`50`–`950`/`1000` depending on the swatch) accessed like `palette.primary[500]`, plus a `.call()`/`()` shortcut for the swatch's default shade.
+**`SldsPalette`** (`lib/src/tokens/slds_palette.dart`) has 7 `SldsColorSwatch` fields — `primary`, `secondary`, `success`, `error`, `grey`, `warning`, `info` — each a shade map (`50`–`900`) accessed like `palette.primary[500]`, plus a `.call()`/`()` shortcut for the swatch's default shade.
 
 #### Rebrand primary from gold to green
 

@@ -219,6 +219,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page not found'**
   String get not_found;
+
+  /// No description provided for @device_warning_title.
+  ///
+  /// In en, this message translates to:
+  /// **'This device may not be secure'**
+  String get device_warning_title;
+
+  /// No description provided for @device_unsafe_meaning.
+  ///
+  /// In en, this message translates to:
+  /// **'This device failed a security check. Other apps could read or change what you do here.'**
+  String get device_unsafe_meaning;
+
+  /// No description provided for @device_warning_action.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue, but you can\'t sign in on this device. To sign in, use a device that hasn\'t been modified.'**
+  String get device_warning_action;
+
+  /// No description provided for @device_warning_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without signing in'**
+  String get device_warning_continue;
+
+  /// No description provided for @device_blocked_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t use your account on this device'**
+  String get device_blocked_title;
+
+  /// No description provided for @device_blocked_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a device that hasn\'t been modified, or sign out to continue without your account.'**
+  String get device_blocked_action;
+
+  /// No description provided for @device_blocked_sign_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and continue'**
+  String get device_blocked_sign_out;
+
+  /// No description provided for @app_blocked_title.
+  ///
+  /// In en, this message translates to:
+  /// **'This app can\'t be opened'**
+  String get app_blocked_title;
+
+  /// No description provided for @app_blocked_meaning.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of the app failed a security check.'**
+  String get app_blocked_meaning;
+
+  /// No description provided for @app_blocked_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Close any tools that change other apps, then install the app again from the official store.'**
+  String get app_blocked_action;
+
+  /// No description provided for @device_security_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get device_security_details;
+
+  /// No description provided for @device_risk_tampered.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was changed after release'**
+  String get device_risk_tampered;
+
+  /// No description provided for @device_risk_hooking.
+  ///
+  /// In en, this message translates to:
+  /// **'A tool that can change apps is active'**
+  String get device_risk_hooking;
+
+  /// No description provided for @device_risk_debugger.
+  ///
+  /// In en, this message translates to:
+  /// **'A debugging tool is connected to this app'**
+  String get device_risk_debugger;
+
+  /// No description provided for @device_risk_misconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of the app is not set up correctly'**
+  String get device_risk_misconfigured;
+
+  /// No description provided for @device_risk_rooted.
+  ///
+  /// In en, this message translates to:
+  /// **'The device is rooted or jailbroken'**
+  String get device_risk_rooted;
+
+  /// No description provided for @device_risk_emulator.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an emulator or simulator'**
+  String get device_risk_emulator;
+
+  /// No description provided for @device_risk_external_storage.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is installed on external storage'**
+  String get device_risk_external_storage;
+
+  /// No description provided for @device_risk_check_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'A security check could not run'**
+  String get device_risk_check_failed;
+
+  /// No description provided for @sign_in_device_not_secure.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t sign in because this device failed a security check'**
+  String get sign_in_device_not_secure;
 }
 
 class _AppLocalizationsDelegate

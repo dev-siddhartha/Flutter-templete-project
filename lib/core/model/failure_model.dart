@@ -11,6 +11,7 @@ enum FailureCode {
   invalidInput,
   requestBlocked,
   storage,
+  deviceNotSecure,
   server,
 }
 

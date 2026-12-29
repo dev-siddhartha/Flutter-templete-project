@@ -118,6 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
 String failureText(BuildContext context, FailureCode code) => switch (code) {
   FailureCode.invalidCredentials => l10(context).invalid_credentials,
   FailureCode.offline => l10(context).offline_error,
+  FailureCode.deviceNotSecure => l10(context).sign_in_device_not_secure,
   FailureCode.timeout => l10(context).timeout_error,
   _ => l10(context).generic_error,
 };

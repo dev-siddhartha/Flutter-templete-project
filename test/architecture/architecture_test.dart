@@ -175,6 +175,17 @@ void main() {
     ];
     expect(invalid, isEmpty);
   });
+  test('raw API JSON never leaves the data layer', () {
+    final invalid = [
+      for (final file in _dartFiles('lib/features'))
+        if (!_path(file).contains('/data/') &&
+            RegExp(
+              r'\bJsonMap\b|Map<String, (?:dynamic|Object\?)>',
+            ).hasMatch(file.readAsStringSync()))
+          _path(file),
+    ];
+    expect(invalid, isEmpty);
+  });
   test('features have no import cycle of any length', () {
     final uses = <String, Set<String>>{};
     for (final MapEntry(key: from, value: targets) in graph.entries) {

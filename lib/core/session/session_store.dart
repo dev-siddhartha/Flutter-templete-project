@@ -19,7 +19,14 @@ class SessionStore extends ChangeNotifier {
   SessionTokens? _tokens;
   SessionTokens? get tokens => _tokens;
   bool _validated = false;
-  bool get isSignedIn => _validated && _tokens != null && !_tokens!.isExpired;
+  bool _openedUnconfirmed = false;
+  bool get isSignedIn => _tokens != null && (_validated || _openedUnconfirmed);
+
+  /// False until the server has confirmed the session, so a stored access token
+  /// is never sent before it has been refreshed.
+  bool get hasUsableAccessToken =>
+      _validated && _tokens != null && !_tokens!.isExpired;
+  void Function()? onAccessExpired;
   int _generation = 0;
   int get generation => _generation;
   Future<void> _pending = Future.value();
@@ -49,6 +56,16 @@ class SessionStore extends ChangeNotifier {
     await _storage.deleteSecureData(key: SecureStorageKeys.refreshToken);
   }
 
+  /// Opens the app with a stored session that the server could not be asked
+  /// about. Its first request refreshes it, and a refusal signs the user out.
+  void openUnconfirmed(int expectedGeneration) {
+    if (_generation != expectedGeneration || _tokens == null || isSignedIn) {
+      return;
+    }
+    _openedUnconfirmed = true;
+    notifyListeners();
+  }
+
   Future<void> _serialize(Future<void> Function() operation) {
     final next = _pending.then((_) => operation());
     _pending = next.then<void>(
@@ -73,10 +90,10 @@ class SessionStore extends ChangeNotifier {
       _validated = true;
       _expiry?.cancel();
       final remaining = tokens.expiresAt.difference(DateTime.now().toUtc());
-      _expiry = Timer(remaining.isNegative ? Duration.zero : remaining, () {
-        _validated = false;
-        notifyListeners();
-      });
+      _expiry = Timer(
+        remaining.isNegative ? Duration.zero : remaining,
+        () => onAccessExpired?.call(),
+      );
       saved = true;
       notifyListeners();
     });
@@ -87,6 +104,7 @@ class SessionStore extends ChangeNotifier {
     _generation++;
     _tokens = null;
     _validated = false;
+    _openedUnconfirmed = false;
     _expiry?.cancel();
     notifyListeners();
     return _serialize(() async {
@@ -119,9 +137,11 @@ class SessionStore extends ChangeNotifier {
     });
   }
 
+  @disposeMethod
   @override
   void dispose() {
     _expiry?.cancel();
+    onAccessExpired = null;
     super.dispose();
   }
 }

@@ -13,7 +13,7 @@ if (fs.existsSync(root)) {
 }
 const dirs = process.argv.includes('--screen-only')
   ? ['presentation/screens', 'presentation/widgets']
-  : ['domain/entities', 'domain/repositories', 'data/models', 'data/repositories', 'presentation/screens', 'presentation/widgets', 'presentation/bloc'];
+  : ['domain', 'data', 'presentation/screens', 'presentation/widgets', 'presentation/bloc'];
 for (const dir of dirs) fs.mkdirSync(path.join(root, dir), { recursive: true });
 const className = name.split('_').map((part) => part[0].toUpperCase() + part.slice(1)).join('') + 'Screen';
 const fileName = name + '_screen.dart';

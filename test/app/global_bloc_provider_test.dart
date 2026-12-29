@@ -7,31 +7,31 @@ import 'package:flutter_template/core/cubits/theme_cubit/theme_cubit.dart';
 import 'package:flutter_template/core/session/session_store.dart';
 import 'package:flutter_template/core/session/sign_in_session.dart';
 import 'package:flutter_template/core/utils/shared_preferences/shared_prefs_service.dart';
-import 'package:flutter_template/features/auth/domain/repo/auth_repo.dart';
-import 'package:flutter_template/features/auth/domain/service/auth_session_service.dart';
+import 'package:flutter_template/features/auth/domain/auth_repository.dart';
+import 'package:flutter_template/features/auth/domain/auth_session_service.dart';
 import 'package:flutter_template/features/auth/presentation/bloc/auth_cubit/auth_cubit.dart';
 import 'package:flutter_template/features/auth/presentation/bloc/login_bloc/login_bloc.dart';
 import 'package:flutter_template/features/dashboard/presentation/bloc/bottom_nav_cubit/bottom_nav_cubit.dart';
-import 'package:flutter_template/features/profile/domain/repo/profile_repo.dart';
+import 'package:flutter_template/features/profile/domain/profile_repository.dart';
 import 'package:flutter_template/features/profile/presentation/bloc/profile_bloc/profile_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _Preferences extends Mock implements SharedPrefsService {}
 
-class _AuthRepo extends Mock implements AuthRepo {}
+class _AuthRepository extends Mock implements AuthRepository {}
 
 class _AuthSessionService extends Mock implements AuthSessionService {}
 
 class _SignInSession extends Mock implements SignInSession {}
 
-class _ProfileRepo extends Mock implements ProfileRepo {}
+class _ProfileRepository extends Mock implements ProfileRepository {}
 
 class _SessionStore extends Mock implements SessionStore {}
 
 void main() {
   late _Preferences preferences;
-  late _AuthRepo authRepo;
+  late _AuthRepository authRepo;
   late _AuthSessionService authSessionService;
   late ThemeCubit theme;
   late LanguageCubit language;
@@ -44,10 +44,10 @@ void main() {
   setUp(() async {
     await getIt.reset();
     preferences = _Preferences();
-    authRepo = _AuthRepo();
+    authRepo = _AuthRepository();
     authSessionService = _AuthSessionService();
     final signInSession = _SignInSession();
-    final profileRepo = _ProfileRepo();
+    final profileRepo = _ProfileRepository();
     final session = _SessionStore();
     when(() => session.isSignedIn).thenReturn(false);
     when(() => session.addListener(any())).thenAnswer((_) {});

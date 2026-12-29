@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_template/core/session/session_tokens.dart';
 import 'package:flutter_template/core/session/session_store.dart';
 import 'package:flutter_template/core/constants/secured_storage_keys.dart';
@@ -86,6 +88,35 @@ void main() {
       isNull,
     );
   });
+  test('a long-lived access token is accepted but refreshed after a day', () {
+    for (final seconds in [86400, 86401, 0x7fffffffffffffff]) {
+      final tokens = SessionTokens.fromResponse({
+        'accessToken': 'x',
+        'refreshToken': 'y',
+        'expiresIn': seconds,
+      })!;
+      final lifetime = tokens.expiresAt.difference(DateTime.now().toUtc());
+      expect(lifetime, lessThanOrEqualTo(const Duration(days: 1)));
+      expect(lifetime, greaterThan(const Duration(hours: 23)));
+    }
+  });
+  test('an unconfirmed session opens the app but sends no token', () async {
+    values[SecureStorageKeys.session] = jsonEncode(tokens.toStorage());
+    await session.load();
+    session.openUnconfirmed(session.generation - 1);
+    expect(session.isSignedIn, isFalse);
+    session.openUnconfirmed(session.generation);
+    expect(session.isSignedIn, isTrue);
+    expect(session.hasUsableAccessToken, isFalse);
+    await session.clear();
+    session.openUnconfirmed(session.generation);
+    expect(session.isSignedIn, isFalse);
+
+    // The next stored session has to be opened again on its own.
+    values[SecureStorageKeys.session] = jsonEncode(tokens.toStorage());
+    await session.load();
+    expect(session.isSignedIn, isFalse);
+  });
   test('unreadable security storage throws and grants no access', () async {
     when(
       () => storage.readSecureData(key: SecureStorageKeys.session),
@@ -93,4 +124,52 @@ void main() {
     await expectLater(session.load(), throwsStateError);
     expect(session.isSignedIn, isFalse);
   });
+  test(
+    'an expired access token asks for a refresh and stays signed in',
+    () async {
+      var refreshes = 0;
+      session.onAccessExpired = () => refreshes++;
+      await session.save(
+        SessionTokens(
+          accessToken: 'example-access',
+          refreshToken: 'example-refresh',
+          expiresAt: DateTime.now().toUtc().add(
+            const Duration(milliseconds: 50),
+          ),
+        ),
+        session.generation,
+      );
+      expect(session.hasUsableAccessToken, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(refreshes, 1);
+      expect(session.isSignedIn, isTrue);
+      expect(session.hasUsableAccessToken, isFalse);
+    },
+  );
+  test('sign-out cancels the pending refresh', () async {
+    var refreshes = 0;
+    session.onAccessExpired = () => refreshes++;
+    await session.save(
+      SessionTokens(
+        accessToken: 'example-access',
+        refreshToken: 'example-refresh',
+        expiresAt: DateTime.now().toUtc().add(const Duration(milliseconds: 50)),
+      ),
+      session.generation,
+    );
+    await session.clear();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(refreshes, 0);
+    expect(session.isSignedIn, isFalse);
+  });
+  test(
+    'stored tokens grant no access until the server confirms them',
+    () async {
+      values[SecureStorageKeys.session] = jsonEncode(tokens.toStorage());
+      await session.load();
+      expect(session.tokens, isNotNull);
+      expect(session.isSignedIn, isFalse);
+      expect(session.hasUsableAccessToken, isFalse);
+    },
+  );
 }

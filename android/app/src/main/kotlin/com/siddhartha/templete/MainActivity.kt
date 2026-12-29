@@ -1,7 +1,15 @@
 package com.siddhartha.templete
 
-import io.flutter.embedding.android.FlutterFragmentActivity
+import com.siddhartha.templete.channels.DeviceSecurityChannel
+import com.siddhartha.templete.channels.ScreenSecurityChannel
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
 
-// local_auth requires a FragmentActivity (not plain FlutterActivity) to show the
-// biometric prompt - see lib/core/services/biometric.
-class MainActivity: FlutterFragmentActivity()
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        DeviceSecurityChannel.register(applicationContext, messenger)
+        ScreenSecurityChannel.register(this, messenger)
+    }
+}

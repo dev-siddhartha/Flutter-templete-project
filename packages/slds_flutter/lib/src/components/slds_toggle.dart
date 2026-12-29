@@ -77,6 +77,7 @@ class _SldsToggleState extends State<SldsToggle> {
         : (widget.style?.inactiveThumbColor ?? colors.disabledForeground);
 
     return Semantics(
+      container: true,
       toggled: widget.value,
       enabled: enabled,
       label: widget.semanticLabel,
@@ -100,6 +101,8 @@ class _SldsToggleState extends State<SldsToggle> {
         },
         child: GestureDetector(
           excludeFromSemantics: true,
+          // The whole tap target responds, not only the visible track.
+          behavior: HitTestBehavior.opaque,
           onTap: enabled ? () => widget.onChanged?.call(!widget.value) : null,
           child: ConstrainedBox(
             constraints: BoxConstraints(

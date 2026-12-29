@@ -66,9 +66,13 @@ The example app (`example/`) still demonstrates English, Sinhala, and Tamil
 content, but does so entirely through its own `_Copy` class — not through
 anything in this package.
 
-## Verification Status
+## Check a change
 
-Current verification baseline: Flutter 3.44.4.
+Run these from this folder:
 
-- `flutter analyze`
-- `flutter test`
+```sh
+flutter analyze
+flutter test
+```
+
+After an intended visual change, run `flutter test --update-goldens` and review the new images.

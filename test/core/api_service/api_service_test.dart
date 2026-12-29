@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter_template/core/model/failure_model.dart';
 import 'package:flutter_template/core/services/api_service/api_service.dart';
+import 'package:flutter_template/core/services/api_service/response_decoder.dart';
 import 'package:flutter_template/core/services/state/normal_state.dart';
 import 'package:flutter_template/core/services/state/pagination_state.dart';
 import 'package:flutter_template/core/type_defs.dart';
@@ -10,6 +11,8 @@ String? parse(JsonMap json) => switch (json['name']) {
   final String name => name,
   _ => null,
 };
+
+FutureResult<JsonMap> reply(Result<JsonMap> response) async => response;
 
 void main() {
   test('decodes both flat and nested object envelopes', () async {
@@ -24,8 +27,7 @@ void main() {
       },
     ]) {
       final state = await ApiService.fetchNormalData<String>(
-        apiCall: () async => Right(body),
-        fromJson: parse,
+        apiCall: () => reply(Right(body)).decodeObject(parse),
       );
       expect(state, isA<NormalSuccessState<String>>());
       expect(state.data, 'example');
@@ -34,8 +36,8 @@ void main() {
 
   test('decodes a raw response map without a data envelope', () async {
     final state = await ApiService.fetchNormalData<String>(
-      apiCall: () async => const Right({'name': 'raw-response'}),
-      fromJson: parse,
+      apiCall: () =>
+          reply(const Right({'name': 'raw-response'})).decodeObject(parse),
     );
 
     expect(state, isA<NormalSuccessState<String>>());
@@ -44,10 +46,11 @@ void main() {
 
   test('malformed object preserves the last good value', () async {
     final state = await ApiService.fetchNormalData<String>(
-      apiCall: () async => const Right({
-        'data': {'name': 123},
-      }),
-      fromJson: parse,
+      apiCall: () => reply(
+        const Right({
+          'data': {'name': 123},
+        }),
+      ).decodeObject(parse),
       previousData: 'previous',
     );
     expect(state.failure?.code, FailureCode.invalidResponse);
@@ -55,20 +58,21 @@ void main() {
   });
 
   test('empty lists are successful and malformed items are refused', () async {
-    final empty = await ApiService.fetchNormalListData<String>(
-      apiCall: () async => const Right({'data': <JsonMap>[]}),
-      fromJson: parse,
+    final empty = await ApiService.fetchNormalData<List<String>>(
+      apiCall: () =>
+          reply(const Right({'data': <JsonMap>[]})).decodeList(parse),
     );
     expect(empty, isA<NormalSuccessState<List<String>>>());
     expect(empty.data, isEmpty);
-    final invalid = await ApiService.fetchNormalListData<String>(
-      apiCall: () async => const Right({
-        'data': [
-          {'name': 'valid'},
-          {'name': 123},
-        ],
-      }),
-      fromJson: parse,
+    final invalid = await ApiService.fetchNormalData<List<String>>(
+      apiCall: () => reply(
+        const Right({
+          'data': [
+            {'name': 'valid'},
+            {'name': 123},
+          ],
+        }),
+      ).decodeList(parse),
       previousData: ['previous'],
     );
     expect(invalid.failure?.code, FailureCode.invalidResponse);
@@ -85,22 +89,23 @@ void main() {
         totalRecord: 2,
       );
       final success = await ApiService.fetchPaginatedData<String>(
-        apiCall: () async => const Right({
-          'data': {
-            'page': {
-              'pageNumber': 2,
-              'totalPage': 2,
-              'totalElement': 2,
-              'first': false,
-              'last': true,
-              'pageSize': 10,
+        apiCall: () => reply(
+          const Right({
+            'data': {
+              'page': {
+                'pageNumber': 2,
+                'totalPage': 2,
+                'totalElement': 2,
+                'first': false,
+                'last': true,
+                'pageSize': 10,
+              },
+              'data': [
+                {'name': 'second'},
+              ],
             },
-            'data': [
-              {'name': 'second'},
-            ],
-          },
-        }),
-        fromJson: parse,
+          }),
+        ).decodePage(parse),
         currentState: current,
       );
       expect(success.data, ['first', 'second']);
@@ -108,9 +113,38 @@ void main() {
       expect(success.first, isFalse);
       expect(success.last, isTrue);
       expect(success.pageSize, 10);
+      final refreshed = await ApiService.fetchPaginatedData<String>(
+        apiCall: () => reply(
+          const Right({
+            'data': {
+              'page': {
+                'pageNumber': 1,
+                'totalPage': 1,
+                'totalElement': 1,
+                'first': true,
+                'last': true,
+                'pageSize': 10,
+              },
+              'data': [
+                {'name': 'new'},
+              ],
+            },
+          }),
+        ).decodePage(parse),
+        currentState: success,
+        refresh: true,
+      );
+      expect(refreshed.data, ['new']);
+      final failedRefresh = await ApiService.fetchPaginatedData<String>(
+        apiCall: () =>
+            reply(const Left(Failure(FailureCode.offline))).decodePage(parse),
+        currentState: success,
+        refresh: true,
+      );
+      expect(failedRefresh.data, ['first', 'second']);
       final refused = await ApiService.fetchPaginatedData<String>(
-        apiCall: () async => const Left(Failure(FailureCode.offline)),
-        fromJson: parse,
+        apiCall: () =>
+            reply(const Left(Failure(FailureCode.offline))).decodePage(parse),
         currentState: success,
       );
       expect(refused.failure?.code, FailureCode.offline);

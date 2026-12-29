@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_template/core/services/api_service/api_service.dart';
 import 'package:flutter_template/core/services/state/normal_state.dart';
 import 'package:flutter_template/core/session/session_store.dart';
-import 'package:flutter_template/features/profile/domain/model/profile_model.dart';
-import 'package:flutter_template/features/profile/domain/repo/profile_repo.dart';
+import 'package:flutter_template/features/profile/domain/profile.dart';
+import 'package:flutter_template/features/profile/domain/profile_repository.dart';
 import 'package:injectable/injectable.dart';
 
 part 'profile_event.dart';
@@ -22,7 +22,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     });
     _session.addListener(_onSessionChanged);
   }
-  final ProfileRepo _profiles;
+  final ProfileRepository _profiles;
   final SessionStore _session;
   bool _wasSignedIn;
   int? _loadingGeneration;
@@ -40,20 +40,17 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ) async {
     if (!_session.isSignedIn) return;
     final generation = _session.generation;
-    if (state.detailState is NormalLoadingState<ProfileModel> &&
+    if (state.detailState is NormalLoadingState<Profile> &&
         _loadingGeneration == generation) {
       return;
     }
     _loadingGeneration = generation;
     final previous = state.detailState.data;
     emit(
-      state.copyWith(
-        detailState: NormalLoadingState<ProfileModel>(data: previous),
-      ),
+      state.copyWith(detailState: NormalLoadingState<Profile>(data: previous)),
     );
-    final result = await ApiService.fetchNormalData<ProfileModel>(
+    final result = await ApiService.fetchNormalData<Profile>(
       apiCall: _profiles.getProfile,
-      fromJson: ProfileModel.fromJson,
       previousData: previous,
     );
     if (emit.isDone ||

@@ -9,12 +9,13 @@ import 'package:flutter_template/core/type_defs.dart';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:fpdart/fpdart.dart';
 import 'package:flutter_template/core/constants/environment_config.dart';
 import 'package:flutter_template/core/model/failure_model.dart';
 import 'package:flutter_template/core/services/network_service/network_service_impl.dart';
 import 'package:flutter_template/core/session/session_store.dart';
-import 'package:flutter_template/core/session/session_refresh_handler.dart';
+import 'package:flutter_template/features/auth/data/auth_repository_impl.dart';
+import 'package:flutter_template/features/auth/data/auth_session_service_impl.dart';
+import 'package:flutter_template/features/auth/domain/auth_session_service.dart';
 import 'package:flutter_template/core/session/session_tokens.dart';
 import 'package:flutter_template/core/utils/secure_storage/secure_storage_service.dart';
 import 'package:flutter_template/core/utils/shared_preferences/shared_prefs_service.dart';
@@ -24,54 +25,6 @@ import 'package:mocktail/mocktail.dart';
 class _Storage extends Mock implements SecureStorageService {}
 
 class _Preferences extends Mock implements SharedPrefsService {}
-
-class _TestSessionHandler implements SessionRefreshHandler {
-  _TestSessionHandler(this._network, this._session);
-
-  final NetworkService _network;
-  final SessionStore _session;
-
-  @override
-  Future<void> clearSession() => _session.clear();
-
-  @override
-  FutureResult<Unit> refreshSession() async {
-    final tokens = _session.tokens;
-    if (tokens == null) return const Left(Failure(FailureCode.unauthorized));
-    final generation = _session.generation;
-    final response = await _network.apiRequest(
-      endpoint: 'auth/refresh',
-      method: RequestMethod.post,
-      requiresAuth: false,
-      data: {'refreshToken': tokens.refreshToken},
-    );
-    if (generation != _session.generation) {
-      return const Left(Failure(FailureCode.unauthorized));
-    }
-    return response.match(
-      (failure) async {
-        if ({
-          FailureCode.unauthorized,
-          FailureCode.forbidden,
-          FailureCode.invalidInput,
-        }.contains(failure.code)) {
-          await _session.clear();
-        }
-        return Left(failure);
-      },
-      (body) async {
-        final next = SessionTokens.fromResponse(body);
-        if (next == null) {
-          await _session.clear();
-          return const Left(Failure(FailureCode.invalidResponse));
-        }
-        return await _session.save(next, generation)
-            ? Right(unit)
-            : const Left(Failure(FailureCode.unauthorized));
-      },
-    );
-  }
-}
 
 class _Adapter implements HttpClientAdapter {
   _Adapter(this.respond);
@@ -115,7 +68,7 @@ void main() {
   late PathProviderPlatform originalPaths;
   late SessionStore session;
   late NetworkServiceImpl network;
-  late _TestSessionHandler sessionHandler;
+  late AuthSessionService sessionHandler;
   setUp(() async {
     temp = await Directory.systemTemp.createTemp("template_api_test_");
     await Directory("${temp.path}/docs").create();
@@ -155,7 +108,10 @@ void main() {
       ),
       session,
     );
-    sessionHandler = _TestSessionHandler(network, session);
+    sessionHandler = AuthSessionServiceImpl(
+      AuthRepositoryImpl(network),
+      session,
+    );
     await network.initializeNetworkService(sessionHandler: sessionHandler);
   });
   tearDown(() async {
@@ -355,6 +311,81 @@ void main() {
     expect(session.isSignedIn, isFalse);
     expect(session.tokens, isNull);
   });
+
+  for (final code in ['invalidCredentials', 'server', 'offline', 'other']) {
+    test(
+      'a 401 on refresh ends the session when the body says $code',
+      () async {
+        network.setAdapter(
+          _Adapter((_) async => jsonResponse(401, {'code': code})),
+        );
+        expect((await sessionHandler.refreshSession()).isLeft(), isTrue);
+        expect(session.isSignedIn, isFalse);
+        expect(session.tokens, isNull);
+      },
+    );
+  }
+
+  Future<void> saveShortSession() => session.save(
+    SessionTokens(
+      accessToken: 'example-access',
+      refreshToken: 'example-refresh',
+      expiresAt: DateTime.now().toUtc().add(const Duration(milliseconds: 50)),
+    ),
+    session.generation,
+  );
+
+  test('expiry refreshes the session without signing the user out', () async {
+    final adapter = _Adapter(
+      (_) async => jsonResponse(200, {
+        'accessToken': 'new-access',
+        'refreshToken': 'new-refresh',
+        'expiresIn': 600,
+      }),
+    );
+    network.setAdapter(adapter);
+    var signedOut = false;
+    session.addListener(() => signedOut |= !session.isSignedIn);
+    await saveShortSession();
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    expect(adapter.requests.single.uri.path, '/auth/refresh');
+    expect(session.tokens?.accessToken, 'new-access');
+    expect(session.hasUsableAccessToken, isTrue);
+    expect(signedOut, isFalse);
+  });
+
+  test('a refresh refused at expiry signs the user out', () async {
+    network.setAdapter(_Adapter((_) async => jsonResponse(401, {})));
+    await saveShortSession();
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    expect(session.isSignedIn, isFalse);
+    expect(session.tokens, isNull);
+  });
+
+  test(
+    'offline at expiry keeps the session and never sends the old token',
+    () async {
+      final adapter = _Adapter(
+        (options) async => throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+        ),
+      );
+      network.setAdapter(adapter);
+      await saveShortSession();
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      expect(session.isSignedIn, isTrue);
+      final result = await network.apiRequest(endpoint: 'auth/me');
+      expect(
+        result.fold((failure) => failure.code, (_) => null),
+        FailureCode.offline,
+      );
+      expect(
+        adapter.requests.map((request) => request.uri.path),
+        everyElement('/auth/refresh'),
+      );
+    },
+  );
 
   test('network failure during refresh keeps session tokens', () async {
     network.setAdapter(

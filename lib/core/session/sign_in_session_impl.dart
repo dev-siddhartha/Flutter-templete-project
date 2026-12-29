@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter_template/core/model/failure_model.dart';
+import 'package:flutter_template/core/services/device_integrity/device_integrity_state.dart';
 import 'package:flutter_template/core/session/session_store.dart';
 import 'package:flutter_template/core/session/session_tokens.dart';
 import 'package:flutter_template/core/session/sign_in_session.dart';
@@ -9,11 +10,16 @@ import 'package:injectable/injectable.dart';
 
 @LazySingleton(as: SignInSession)
 class SignInSessionImpl implements SignInSession {
-  SignInSessionImpl(this._session);
+  SignInSessionImpl(this._session, this._device);
   final SessionStore _session;
+  final DeviceIntegrityState _device;
 
   @override
   FutureResult<int> beginSignIn() async {
+    // Refused here, before any credentials are sent.
+    if (!_device.signInAllowed) {
+      return const Left(Failure(FailureCode.deviceNotSecure));
+    }
     try {
       // clear invalidates the old generation synchronously, before storage cleanup completes.
       final cleanup = _session.clear();

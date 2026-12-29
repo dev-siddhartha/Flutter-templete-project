@@ -6,26 +6,26 @@ import 'package:flutter_template/core/services/state/normal_state.dart';
 import 'package:flutter_template/core/session/session_tokens.dart';
 import 'package:flutter_template/core/session/sign_in_session.dart';
 import 'package:flutter_template/core/type_defs.dart';
-import 'package:flutter_template/features/auth/domain/repo/auth_repo.dart';
+import 'package:flutter_template/features/auth/domain/auth_repository.dart';
 import 'package:flutter_template/features/auth/presentation/bloc/login_bloc/login_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _AuthRepo extends Mock implements AuthRepo {}
+class _AuthRepository extends Mock implements AuthRepository {}
 
 class _SignInSession extends Mock implements SignInSession {}
 
-const _response = Right<Failure, JsonMap>({
-  'data': {
-    'accessToken': 'example-access',
-    'refreshToken': 'example-refresh',
-    'expiresIn': 600,
-  },
-});
+final _response = Right<Failure, SessionTokens>(
+  SessionTokens(
+    accessToken: 'example-access',
+    refreshToken: 'example-refresh',
+    expiresAt: DateTime.utc(2100),
+  ),
+);
 
 void main() {
-  late _AuthRepo repo;
+  late _AuthRepository repo;
   late _SignInSession session;
   const event = LoginUserEvent(username: 'example', password: 'example');
 
@@ -39,7 +39,7 @@ void main() {
     ),
   );
   setUp(() {
-    repo = _AuthRepo();
+    repo = _AuthRepository();
     session = _SignInSession();
     when(() => session.beginSignIn()).thenAnswer((_) async => const Right(1));
     when(
@@ -47,7 +47,7 @@ void main() {
     ).thenAnswer((_) async => Right(unit));
   });
 
-  void respond(Result<JsonMap> result) {
+  void respond(Result<SessionTokens> result) {
     when(
       () => repo.loginUser(username: event.username, password: event.password),
     ).thenAnswer((_) async => result);
@@ -137,11 +137,7 @@ void main() {
   blocTest<LoginBloc, LoginState>(
     'refuses malformed token responses',
     build: () {
-      respond(
-        const Right({
-          'data': {'accessToken': 'example'},
-        }),
-      );
+      respond(const Left(Failure(FailureCode.invalidResponse)));
       return LoginBloc(repo, session);
     },
     act: (bloc) => bloc.add(event),
@@ -185,7 +181,7 @@ void main() {
   );
 
   test('a duplicate submit while pending makes one request', () async {
-    final pending = Completer<Result<JsonMap>>();
+    final pending = Completer<Result<SessionTokens>>();
     when(
       () => repo.loginUser(username: event.username, password: event.password),
     ).thenAnswer((_) => pending.future);

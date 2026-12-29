@@ -2,7 +2,7 @@ import 'package:flutter_template/core/utils/app_imports.dart';
 import 'package:go_router/go_router.dart';
 
 @lazySingleton
-class NavigationService {
+class NavigationService extends ChangeNotifier {
   static GlobalKey<NavigatorState> rootNavigatorKey =
       GlobalKey<NavigatorState>();
   static BuildContext? get ctx => rootNavigatorKey.currentContext;
@@ -19,6 +19,7 @@ class NavigationService {
   /// Called by the route observer; don't call directly.
   void addRoute(String routeName) {
     _routes.add(routeName);
+    notifyListeners();
   }
 
   /// Called by the route observer; don't call directly.
@@ -28,6 +29,7 @@ class NavigationService {
     } else {
       _routes.removeWhere((e) => e == routeName);
     }
+    notifyListeners();
   }
 
   Future<dynamic> navigateTo(String routeName, {dynamic extra}) {
@@ -48,6 +50,7 @@ class NavigationService {
     final index = _routes.indexOf(targetRoute);
     if (index != -1) {
       _routes = _routes.sublist(0, index + 1);
+      notifyListeners();
     }
   }
 

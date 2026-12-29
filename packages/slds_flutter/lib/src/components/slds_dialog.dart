@@ -123,16 +123,18 @@ class SldsDialog extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                if (secondaryAction != null) secondaryAction!,
+                if (secondaryAction != null) Flexible(child: secondaryAction!),
                 if (secondaryAction != null && primaryAction != null)
                   SizedBox(width: tokens.dimensions.space8),
                 if (primaryAction != null)
-                  primaryAction!
+                  Flexible(child: primaryAction!)
                 else if (fallbackActionLabel != null)
-                  SldsButton(
-                    size: SldsButtonSize.medium,
-                    onPressed: onFallbackAction,
-                    child: Text(fallbackActionLabel!),
+                  Flexible(
+                    child: SldsButton(
+                      size: SldsButtonSize.medium,
+                      onPressed: onFallbackAction,
+                      child: Text(fallbackActionLabel!),
+                    ),
                   ),
               ],
             ),

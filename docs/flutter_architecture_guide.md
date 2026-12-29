@@ -431,7 +431,7 @@ final _directive = RegExp(
   multiLine: true,
 );
 
-Iterable<File> _dartFiles(String tedroot) => Directory(root)
+Iterable<File> _dartFiles(String root) => Directory(root)
     .listSync(recursive: true)
     .whereType<File>()
     .where((f) => f.path.endsWith('.dart'))

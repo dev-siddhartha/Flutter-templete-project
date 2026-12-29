@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_template/core/services/state/normal_state.dart';
-import 'package:flutter_template/features/auth/domain/service/auth_session_service.dart';
+import 'package:flutter_template/features/auth/domain/auth_session_service.dart';
 import 'package:injectable/injectable.dart';
 
 @lazySingleton

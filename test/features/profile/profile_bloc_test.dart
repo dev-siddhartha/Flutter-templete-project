@@ -7,39 +7,32 @@ import 'package:flutter_template/core/model/failure_model.dart';
 import 'package:flutter_template/core/services/state/normal_state.dart';
 import 'package:flutter_template/core/session/session_store.dart';
 import 'package:flutter_template/core/type_defs.dart';
-import 'package:flutter_template/features/profile/domain/model/profile_model.dart';
-import 'package:flutter_template/features/profile/domain/repo/profile_repo.dart';
+import 'package:flutter_template/features/profile/domain/profile.dart';
+import 'package:flutter_template/features/profile/domain/profile_repository.dart';
 import 'package:flutter_template/features/profile/presentation/bloc/profile_bloc/profile_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _ProfileRepo extends Mock implements ProfileRepo {}
+class _ProfileRepository extends Mock implements ProfileRepository {}
 
 class _SessionStore extends Mock implements SessionStore {}
 
 void main() {
-  late _ProfileRepo repo;
+  late _ProfileRepository repo;
   late _SessionStore session;
   late bool signedIn;
   late int generation;
   VoidCallback? sessionListener;
-  const model = ProfileModel(
+  const model = Profile(
     id: 1,
     firstName: 'Example',
     lastName: 'User',
     email: 'user@example.com',
   );
-  const response = Right<Failure, JsonMap>({
-    'data': {
-      'id': 1,
-      'firstName': 'Example',
-      'lastName': 'User',
-      'email': 'user@example.com',
-    },
-  });
+  const response = Right<Failure, Profile>(model);
   setUpAll(() => registerFallbackValue(() {}));
   setUp(() {
-    repo = _ProfileRepo();
+    repo = _ProfileRepository();
     session = _SessionStore();
     signedIn = true;
     generation = 1;
@@ -55,16 +48,10 @@ void main() {
   final loading = isA<ProfileState>().having(
     (state) => state.detailState,
     'state',
-    isA<NormalLoadingState<ProfileModel>>(),
+    isA<NormalLoadingState<Profile>>(),
   );
-  Matcher failure(FailureCode code) => isA<ProfileState>().having(
-    (state) => state.detailState.failure?.code,
-    'failure',
-    code,
-  );
-
   blocTest<ProfileBloc, ProfileState>(
-    'maps API JSON to a typed profile state',
+    'shows the loaded profile',
     build: () {
       when(() => repo.getProfile()).thenAnswer((_) async => response);
       return ProfileBloc(repo, session);
@@ -78,20 +65,6 @@ void main() {
         model,
       ),
     ],
-  );
-
-  blocTest<ProfileBloc, ProfileState>(
-    'malformed profile becomes an invalid response state',
-    build: () {
-      when(() => repo.getProfile()).thenAnswer(
-        (_) async => const Right({
-          'data': {'id': '1'},
-        }),
-      );
-      return ProfileBloc(repo, session);
-    },
-    act: (bloc) => bloc.add(const GetProfileEvent()),
-    expect: () => [loading, failure(FailureCode.invalidResponse)],
   );
 
   blocTest<ProfileBloc, ProfileState>(
@@ -121,24 +94,24 @@ void main() {
     'clears profile data on logout and rejects a late profile reply',
     () async {
       final bloc = ProfileBloc(repo, session);
-      final pending = Completer<Result<JsonMap>>();
+      final pending = Completer<Result<Profile>>();
       when(() => repo.getProfile()).thenAnswer((_) => pending.future);
       bloc.add(const GetProfileEvent());
       await bloc.stream.firstWhere(
-        (state) => state.detailState is NormalLoadingState<ProfileModel>,
+        (state) => state.detailState is NormalLoadingState<Profile>,
       );
 
       signedIn = false;
       generation++;
       final cleared = bloc.stream.firstWhere(
-        (state) => state.detailState is NormalInitialState<ProfileModel>,
+        (state) => state.detailState is NormalInitialState<Profile>,
       );
       sessionListener!();
       await cleared;
       pending.complete(response);
       await Future<void>.delayed(Duration.zero);
 
-      expect(bloc.state.detailState, isA<NormalInitialState<ProfileModel>>());
+      expect(bloc.state.detailState, isA<NormalInitialState<Profile>>());
       await bloc.close();
     },
   );

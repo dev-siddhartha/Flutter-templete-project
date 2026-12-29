@@ -55,7 +55,7 @@ class TokenInterceptor extends Interceptor {
       return;
     }
 
-    if (!_session.isSignedIn ||
+    if (!_session.hasUsableAccessToken ||
         (_refreshGeneration == generation && _refreshing != null)) {
       final result = await refreshSession();
       final failure = result.fold<Failure?>((failure) => failure, (_) => null);
@@ -66,7 +66,7 @@ class TokenInterceptor extends Interceptor {
     }
     final token = _session.tokens?.accessToken;
     if (!_active(options, generation) ||
-        !_session.isSignedIn ||
+        !_session.hasUsableAccessToken ||
         token == null) {
       handler.reject(_rejected(options, FailureCode.unauthorized), true);
       return;
@@ -131,7 +131,7 @@ class TokenInterceptor extends Interceptor {
     // A write is never replayed automatically, even after refreshing the session.
     if (!_active(options, generation) ||
         options.method != 'GET' ||
-        !_session.isSignedIn) {
+        !_session.hasUsableAccessToken) {
       _forward(err, handler);
       return;
     }

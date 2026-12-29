@@ -4,3 +4,4 @@ set -euo pipefail
 dart format --output=none --set-exit-if-changed lib test integration_test auto_localize.dart
 flutter analyze
 flutter test
+(cd packages/slds_flutter && flutter test)

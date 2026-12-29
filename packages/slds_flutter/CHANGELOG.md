@@ -2,7 +2,13 @@
 
 All notable changes to `slds_flutter` follow semantic versioning.
 
-## Unreleased
+## 0.3.0-alpha.0 - 2026-12-29
+
+**Fixed**
+
+- `SldsDialog`: long action labels wrap instead of overflowing.
+- `SldsToggle`: the whole 48-pixel tap target responds, not only the track.
+- `SldsButton`: long labels wrap, and the button grows in height.
 
 **Removed (breaking, alpha)**
 

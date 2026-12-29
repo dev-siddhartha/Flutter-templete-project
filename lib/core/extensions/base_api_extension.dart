@@ -15,7 +15,7 @@ List<T>? successDataOnList<T>({
   required T? Function(JsonMap) fromJson,
 }) {
   final response = data['data'];
-  final Object? list = response is JsonMap ? response['data']: response;
+  final Object? list = response is JsonMap ? response['data'] : response;
   if (list is! List<Object?>) return null;
 
   final items = <T>[];

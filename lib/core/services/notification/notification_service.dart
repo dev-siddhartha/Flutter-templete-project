@@ -7,6 +7,13 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_template/core/services/notification/notification_navigation_service.dart';
 import 'package:injectable/injectable.dart';
 
+// The plugin asks for permission while it starts unless told not to.
+const _darwinSettings = DarwinInitializationSettings(
+  requestAlertPermission: false,
+  requestBadgePermission: false,
+  requestSoundPermission: false,
+);
+
 @pragma('vm:entry-point')
 void localNotificationResponseHandler(NotificationResponse response) {
   NotificationNavigationService.handlePayload(response.payload);
@@ -36,7 +43,7 @@ Future<void> firebaseBackgroundMessagingHandler(RemoteMessage message) async {
   final plugin = FlutterLocalNotificationsPlugin();
   const settings = InitializationSettings(
     android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-    iOS: DarwinInitializationSettings(),
+    iOS: _darwinSettings,
   );
   await plugin.initialize(settings: settings);
   await plugin.show(
@@ -77,8 +84,8 @@ class NotificationService {
     if (_initialized) return;
     const settings = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      iOS: DarwinInitializationSettings(),
-      macOS: DarwinInitializationSettings(),
+      iOS: _darwinSettings,
+      macOS: _darwinSettings,
       linux: LinuxInitializationSettings(
         defaultActionName: 'Open notification',
       ),
@@ -111,13 +118,6 @@ class NotificationService {
       NotificationNavigationService.handlePayload(payload);
     }
   }
-
-  Future<bool?> requestPermission() async =>
-      await flutterLocalNotificationsPlugin
-          .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin
-          >()
-          ?.requestPermissions(alert: true, badge: true, sound: true);
 
   Future<void> showNotification(RemoteMessage message) async {
     final title =

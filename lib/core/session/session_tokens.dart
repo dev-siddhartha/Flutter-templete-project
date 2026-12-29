@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:math';
+
 import 'package:flutter_template/core/type_defs.dart';
 
 class SessionTokens {
@@ -11,6 +13,9 @@ class SessionTokens {
   final String refreshToken;
   final DateTime expiresAt;
   bool get isExpired => !expiresAt.isAfter(DateTime.now().toUtc());
+
+  /// A longer access token is refreshed after a day instead of being trusted.
+  static const _maxAccessSeconds = 86400;
 
   static SessionTokens? fromResponse(Object? value) {
     if (value is! JsonMap) return null;
@@ -26,8 +31,10 @@ class SessionTokens {
     }
     final seconds = json['expiresIn'] ?? json['expires_in'];
     DateTime? expiry;
-    if (seconds is int && seconds > 0 && seconds <= 86400) {
-      expiry = DateTime.now().toUtc().add(Duration(seconds: seconds));
+    if (seconds is int && seconds > 0) {
+      expiry = DateTime.now().toUtc().add(
+        Duration(seconds: min(seconds, _maxAccessSeconds)),
+      );
     } else if (seconds == null) {
       try {
         final parts = access.split('.');

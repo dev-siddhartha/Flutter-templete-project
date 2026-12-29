@@ -1,11 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_template/core/model/failure_model.dart';
-import 'package:flutter_template/core/extensions/base_api_extension.dart';
 import 'package:flutter_template/core/services/state/normal_state.dart';
-import 'package:flutter_template/core/session/session_tokens.dart';
 import 'package:flutter_template/core/session/sign_in_session.dart';
-import 'package:flutter_template/features/auth/domain/repo/auth_repo.dart';
+import 'package:flutter_template/features/auth/domain/auth_repository.dart';
 import 'package:injectable/injectable.dart';
 
 part 'login_event.dart';
@@ -17,7 +15,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LoginUserEvent>(_loginUser);
     on<ResetLoginEvent>((event, emit) => emit(const LoginInitial()));
   }
-  final AuthRepo _auth;
+  final AuthRepository _auth;
   final SignInSession _session;
 
   Future<void> _loginUser(
@@ -67,16 +65,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
             ? const Failure(FailureCode.invalidCredentials)
             : failure,
       ),
-      (json) async {
-        final tokens = successDataOnMap(
-          data: json,
-          fromJson: SessionTokens.fromResponse,
-        );
-        if (tokens == null) {
-          return const NormalFailureState<bool>(
-            failure: Failure(FailureCode.invalidResponse),
-          );
-        }
+      (tokens) async {
         final established = await _session.establish(tokens, generation);
         return established.fold(
           (failure) => NormalFailureState<bool>(failure: failure),

@@ -176,7 +176,8 @@ class _SldsButtonState extends State<SldsButton> {
               child: AnimatedContainer(
                 duration: tokens.motion.fast,
                 width: effectiveWidth,
-                height: height,
+                // A minimum, so a long label or large text can use more lines.
+                constraints: BoxConstraints(minHeight: height),
                 padding: btnStyle?.padding ??
                     EdgeInsets.symmetric(horizontal: horizontalPadding),
                 decoration: BoxDecoration(
@@ -218,11 +219,13 @@ class _SldsButtonState extends State<SldsButton> {
                         if (widget.leading != null ||
                             state == SldsComponentState.loading)
                           SizedBox(width: gap),
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: tokens.dimensions.space6,
+                        Flexible(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: tokens.dimensions.space6,
+                            ),
+                            child: widget.child,
                           ),
-                          child: widget.child,
                         ),
                         if (widget.trailing != null &&
                             state != SldsComponentState.loading)

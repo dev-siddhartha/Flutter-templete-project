@@ -41,8 +41,6 @@
 		<string>activator</string>
 		<string>cydia</string>
 	</array>
-	<key>NSFaceIDUsageDescription</key>
-	<string>This lets you sign in with Face ID instead of your password.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

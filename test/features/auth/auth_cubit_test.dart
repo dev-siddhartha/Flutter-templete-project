@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter_template/core/model/failure_model.dart';
 import 'package:flutter_template/core/services/state/normal_state.dart';
-import 'package:flutter_template/features/auth/domain/service/auth_session_service.dart';
+import 'package:flutter_template/features/auth/domain/auth_session_service.dart';
 import 'package:flutter_template/features/auth/presentation/bloc/auth_cubit/auth_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

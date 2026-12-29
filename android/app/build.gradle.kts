@@ -22,15 +22,15 @@ if (hasReleaseSigning) {
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.13.0"))
     implementation("com.google.firebase:firebase-crashlytics-ndk")
-    implementation("com.google.firebase:firebase-analytics")
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
+    testImplementation("junit:junit:4.13.2")
 }
 
 android {
     namespace = "com.siddhartha.templete"
-    // permission_handler_android 14 (permission_handler ^13.0.1) requires compileSdk 37,
-    // ahead of Flutter 3.44's own default of 36.
+    // flutter_secure_storage 11 requires 37; Flutter 3.44 defaults to 36.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 

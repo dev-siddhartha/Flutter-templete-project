@@ -53,6 +53,8 @@ class NetworkServiceImpl implements NetworkService {
     _dio = ApiRequest().dio;
     _dio.options.followRedirects = false;
     ApiRequest().configureRetries(retries: 0);
+    _session.onAccessExpired = () =>
+        unawaited(_tokenInterceptor.refreshSession());
   }
 
   @override
@@ -310,7 +312,7 @@ class NetworkServiceImpl implements NetworkService {
         },
       );
     } on DioException catch (error) {
-      AppLogger.error('Public image request failed', error: error);
+      AppLogger.warning('Public image request failed: ${error.type.name}');
       return Left(RequestPolicyInterceptor.failureFromDio(error));
     }
   }

@@ -1,6 +1,6 @@
-// Example integration test - see docs/testing.md "Integration tests" for the pattern
-// this follows. Needs a connected device/emulator plus config_dev.json and the dev
-// Firebase config files in place (see config_dev.json.example and platform examples).
+// Example integration test - see "Test" in README.md. Needs a connected
+// device/emulator plus config_dev.json and the dev Firebase config files in place
+// (see config.json.example and platform examples).
 //
 // Run with: flutter test integration_test/app_test.dart --flavor dev
 //   --dart-define-from-file=config_dev.json -d <device-id>

@@ -68,4 +68,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get not_found => 'Page not found';
+
+  @override
+  String get device_warning_title => 'This device may not be secure';
+
+  @override
+  String get device_unsafe_meaning =>
+      'This device failed a security check. Other apps could read or change what you do here.';
+
+  @override
+  String get device_warning_action =>
+      'You can continue, but you can\'t sign in on this device. To sign in, use a device that hasn\'t been modified.';
+
+  @override
+  String get device_warning_continue => 'Continue without signing in';
+
+  @override
+  String get device_blocked_title =>
+      'You can\'t use your account on this device';
+
+  @override
+  String get device_blocked_action =>
+      'Use a device that hasn\'t been modified, or sign out to continue without your account.';
+
+  @override
+  String get device_blocked_sign_out => 'Sign out and continue';
+
+  @override
+  String get app_blocked_title => 'This app can\'t be opened';
+
+  @override
+  String get app_blocked_meaning =>
+      'This copy of the app failed a security check.';
+
+  @override
+  String get app_blocked_action =>
+      'Close any tools that change other apps, then install the app again from the official store.';
+
+  @override
+  String get device_security_details => 'Details';
+
+  @override
+  String get device_risk_tampered => 'The app was changed after release';
+
+  @override
+  String get device_risk_hooking => 'A tool that can change apps is active';
+
+  @override
+  String get device_risk_debugger =>
+      'A debugging tool is connected to this app';
+
+  @override
+  String get device_risk_misconfigured =>
+      'This copy of the app is not set up correctly';
+
+  @override
+  String get device_risk_rooted => 'The device is rooted or jailbroken';
+
+  @override
+  String get device_risk_emulator => 'This is an emulator or simulator';
+
+  @override
+  String get device_risk_external_storage =>
+      'The app is installed on external storage';
+
+  @override
+  String get device_risk_check_failed => 'A security check could not run';
+
+  @override
+  String get sign_in_device_not_secure =>
+      'You can\'t sign in because this device failed a security check';
 }
