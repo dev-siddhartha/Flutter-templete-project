@@ -1,10 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_template/core/images/public_image_repository.dart';
 import 'package:flutter_template/core/utils/app_imports.dart';
 
-/// Cached network image with sensible default loading/error states.
-///
-/// Use this instead of a raw [Image.network] anywhere in the app so remote
-/// images are disk/memory cached and get consistent placeholder/error UI.
 class AppNetworkImage extends StatelessWidget {
   const AppNetworkImage({
     super.key,
@@ -23,64 +21,50 @@ class AppNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.slds.colors;
+    final images = context.read<PublicImageRepository>();
+    if (!images.allowsUrl(imageUrl)) {
+      return _placeholder(context, loading: false);
+    }
 
-    Widget image = CachedNetworkImage(
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final image = CachedNetworkImage(
       imageUrl: imageUrl,
+      cacheManager: images.cacheManager,
       width: width,
       height: height,
       fit: fit,
-      placeholder: (context, url) => _StateContainer(
+      memCacheWidth: width == null
+          ? null
+          : (width! * ratio).round().clamp(1, 4096),
+      memCacheHeight: height == null
+          ? null
+          : (height! * ratio).round().clamp(1, 4096),
+      placeholder: (context, _) => _placeholder(context, loading: true),
+      errorWidget: (context, _, _) => _placeholder(context, loading: false),
+    );
+    return borderRadius == null
+        ? image
+        : ClipRRect(borderRadius: borderRadius!, child: image);
+  }
+
+  Widget _placeholder(BuildContext context, {required bool loading}) =>
+      SizedBox(
         width: width,
         height: height,
-        color: colors.surfaceCard,
-        child: Center(
-          child: SizedBox(
-            width: 20.w,
-            height: 20.w,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: colors.buttonPrimaryBackground,
-            ),
+        child: ColoredBox(
+          color: context.slds.colors.surfaceCard,
+          child: Center(
+            child: loading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(),
+                  )
+                : Icon(
+                    Icons.broken_image_outlined,
+                    color: context.slds.colors.textSecondary,
+                  ),
           ),
         ),
-      ),
-      errorWidget: (context, url, error) => _StateContainer(
-        width: width,
-        height: height,
-        color: colors.surfaceCard,
-        child: Icon(Icons.broken_image_outlined, color: colors.textSecondary),
-      ),
-    );
-
-    if (borderRadius != null) {
-      image = ClipRRect(borderRadius: borderRadius!, child: image);
-    }
-
-    return image;
-  }
-}
-
-class _StateContainer extends StatelessWidget {
-  const _StateContainer({
-    required this.width,
-    required this.height,
-    required this.color,
-    required this.child,
-  });
-
-  final double? width;
-  final double? height;
-  final Color color;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      color: color,
-      child: child,
-    );
-  }
+      );
 }

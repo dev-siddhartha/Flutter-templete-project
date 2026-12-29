@@ -5,9 +5,10 @@ import 'package:injectable/injectable.dart';
 abstract class SecureStorageModule {
   @lazySingleton
   FlutterSecureStorage get secureprefs {
+    // Keychain items stay on this phone and are available after its first unlock.
     const iosOptions = IOSOptions(
-      synchronizable:
-          false, // Disable iCloud sync to prevent persistence issues
+      synchronizable: false,
+      accessibility: KeychainAccessibility.first_unlock_this_device,
     );
 
     // Configure Android options

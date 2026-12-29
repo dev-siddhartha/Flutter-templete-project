@@ -1,133 +1,152 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter_template/core/utils/logger/app_logger.dart';
-import 'package:flutter_template/core/widgets/show_toast.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_template/core/services/notification/notification_navigation_service.dart';
+import 'package:injectable/injectable.dart';
+
+// The plugin asks for permission while it starts unless told not to.
+const _darwinSettings = DarwinInitializationSettings(
+  requestAlertPermission: false,
+  requestBadgePermission: false,
+  requestSoundPermission: false,
+);
 
 @pragma('vm:entry-point')
-void localBackgroundMessagingHandler(
-    NotificationResponse notificationResponse) {
-  // handle action
-  AppLogger.info(
-      'Background notification tapped: ${notificationResponse.payload}');
+void localNotificationResponseHandler(NotificationResponse response) {
+  NotificationNavigationService.handlePayload(response.payload);
+}
+
+@pragma('vm:entry-point')
+void localBackgroundMessagingHandler(NotificationResponse response) {
+  // Actions remain inert until a foreground app can validate the target.
 }
 
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundMessagingHandler(RemoteMessage message) async {
-  AppLogger.info("Background message received: $message");
-
-  if (message.notification == null) {
-    await NotificationService().initializeLocalNotification();
-    await NotificationService().showNotification(message);
+  // Silent messages never perform actions. FCM displays standard notification
+  // payloads itself; data-only display messages need a local notification.
+  if (NotificationNavigationService.isSilent(message.data) ||
+      message.notification != null) {
+    return;
+  }
+  final title = message.data['title'];
+  final body = message.data['body'];
+  if ((title is! String || title.isEmpty) &&
+      (body is! String || body.isEmpty)) {
+    return;
   }
 
-  /// do not handle redirection here. it is handled in [_handleNotification] function below.
+  DartPluginRegistrant.ensureInitialized();
+  final plugin = FlutterLocalNotificationsPlugin();
+  const settings = InitializationSettings(
+    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    iOS: _darwinSettings,
+  );
+  await plugin.initialize(settings: settings);
+  await plugin.show(
+    id: message.messageId?.hashCode ?? DateTime.now().millisecondsSinceEpoch,
+    title: title is String ? title : null,
+    body: body is String ? body : null,
+    notificationDetails: const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'general_notification',
+        'General notifications',
+        channelDescription: 'App notifications',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentBanner: true,
+        presentSound: true,
+      ),
+    ),
+    payload: jsonEncode(message.data),
+  );
 }
 
+@lazySingleton
 class NotificationService {
-  FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-      FlutterLocalNotificationsPlugin();
+  NotificationService()
+    : flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+
+  @visibleForTesting
+  NotificationService.withPlugin(this.flutterLocalNotificationsPlugin);
+
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin;
+  bool _initialized = false;
 
   Future<void> initializeLocalNotification() async {
-    try {
-      const AndroidInitializationSettings initializationSettingsAndroid =
-          AndroidInitializationSettings('ic_launcher');
+    if (_initialized) return;
+    const settings = InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      iOS: _darwinSettings,
+      macOS: _darwinSettings,
+      linux: LinuxInitializationSettings(
+        defaultActionName: 'Open notification',
+      ),
+    );
+    await flutterLocalNotificationsPlugin.initialize(
+      settings: settings,
+      onDidReceiveNotificationResponse: localNotificationResponseHandler,
+      onDidReceiveBackgroundNotificationResponse:
+          localBackgroundMessagingHandler,
+    );
+    _initialized = true;
 
-      /// used for ios
-      const IOSInitializationSettings initializationSettingsIOS =
-          IOSInitializationSettings();
+    FirebaseMessaging.onMessage.listen((message) {
+      if (NotificationNavigationService.isSilent(message.data)) return;
+      showNotification(message);
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen(
+      NotificationNavigationService.handleMessage,
+    );
 
-      /// previously used for both ios and macos but now, From 21.0.0 it is only used for macos
-      const DarwinInitializationSettings initializationSettingsDarwin =
-          DarwinInitializationSettings();
-      const LinuxInitializationSettings initializationSettingsLinux =
-          LinuxInitializationSettings(defaultActionName: 'Open notification');
-      const InitializationSettings initializationSettings =
-          InitializationSettings(
-              android: initializationSettingsAndroid,
-              iOS: initializationSettingsIOS,
-              macOS: initializationSettingsDarwin,
-              linux: initializationSettingsLinux);
-
-      await flutterLocalNotificationsPlugin.initialize(
-        settings: initializationSettings,
-        onDidReceiveNotificationResponse: localBackgroundMessagingHandler,
-        onDidReceiveBackgroundNotificationResponse:
-            localBackgroundMessagingHandler,
-      );
-    } catch (e) {
-      AppLogger.error('Error initializing local notification: $e', error: e);
+    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      NotificationNavigationService.handleMessage(initialMessage);
     }
 
-    await _handleNotification();
-  }
-
-  Future<bool?> requestPermission() async {
-    /// permission for ios
-    /// no need for android
-    return await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
+    final launchDetails = await flutterLocalNotificationsPlugin
+        .getNotificationAppLaunchDetails();
+    final payload = launchDetails?.notificationResponse?.payload;
+    if (launchDetails?.didNotificationLaunchApp ?? false) {
+      NotificationNavigationService.handlePayload(payload);
+    }
   }
 
   Future<void> showNotification(RemoteMessage message) async {
-    const AndroidNotificationDetails androidNotificationDetails =
-        AndroidNotificationDetails(
-      'general_notification',
-      'General Notification',
-      channelDescription: 'General Reminder Notification',
-      importance: Importance.max,
-      priority: Priority.high,
-      ticker: 'ticker',
+    final title =
+        message.notification?.title ?? message.data['title'] as String?;
+    final body = message.notification?.body ?? message.data['body'] as String?;
+    if ((title == null || title.isEmpty) && (body == null || body.isEmpty)) {
+      return;
+    }
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'general_notification',
+        'General notifications',
+        channelDescription: 'App notifications',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentBanner: true,
+        presentSound: true,
+      ),
     );
-
-    /// mostly of the parameters are changed to named parameters in 21.0.0
-    const NotificationDetails notificationDetails =
-        NotificationDetails(android: androidNotificationDetails);
     await flutterLocalNotificationsPlugin.show(
-      id: 0,
-      title: message.notification?.title,
-      body: message.notification?.body,
-      notificationDetails: notificationDetails,
-      payload: json.encode(message.data),
+      id: message.messageId?.hashCode ?? DateTime.now().millisecondsSinceEpoch,
+      title: title,
+      body: body,
+      notificationDetails: details,
+      payload: jsonEncode(message.data),
     );
-  }
-
-  Future<void> _handleNotification() async {
-    /// Handle FCM notification when the app is in the foreground
-    FirebaseMessaging.onMessage.listen((remoteMessage) {
-      AppLogger.info('Foreground message received: $remoteMessage');
-
-      AppToast.showToast(remoteMessage.notification?.body ?? '');
-      showNotification(remoteMessage);
-    });
-
-    /// Handle when the user taps on a notification and opens the app from background
-    FirebaseMessaging.onMessageOpenedApp.listen((event) {
-      AppLogger.info('Notification opened from background: $event');
-
-      //! TODO: Handle redirection
-    });
-
-    /// Handle when the app is opened from a terminated state via a FCM notification
-    RemoteMessage? initialMessage =
-        await FirebaseMessaging.instance.getInitialMessage();
-    if (initialMessage != null) {
-      //! TODO: Handle redirection
-    }
-
-    /// Handle when app opens via local notification
-    final NotificationAppLaunchDetails? notificationAppLaunchDetails =
-        await flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
-
-    if (notificationAppLaunchDetails?.didNotificationLaunchApp ?? false) {
-      //! TODO: Handle redirection
-    }
   }
 }

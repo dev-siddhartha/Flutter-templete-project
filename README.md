@@ -1,132 +1,273 @@
-# Flutter templete
-This is a templete project with all basic setup completed and support for web
+# Flutter template
 
-Current Flutter Version -> 3.44.0
-Current Dart Version -> 3.12.0
+Use this to start an Android and iOS app. It needs Flutter 3.44.0 and Dart 3.12.0, and has dev, UAT and prod flavors.
 
-## What's Included?
-This Flutter project includes the following features and components:
+This file explains how to use the template. The rules every change must follow are in the [Flutter architecture guide](docs/flutter_architecture_guide.md).
 
-### Features
-- **Flutter Flavors**: Supports multiple environments (e.g., dev, staging, production) for easy configuration.
-- **Screen Responsiveness**: Utilizes `flutter_screenutil` to adapt UI components dynamically across different screen sizes.
-- **Theme Switching**: Implements dark and light mode with data managed via shared preferences.
-- **Dependency Injection**: Uses `getIt` for service locator-based dependency injection.
-- **State Management**: Utilizes `Flutter Bloc` for efficient and scalable state management.
-- **Testing**: `bloc_test`/`mocktail` for unit tests, `integration_test` for end-to-end. See [docs/testing.md](docs/testing.md) for the project's patterns and working examples.
+- [Start a project](#start-a-project)
+- [Configure and run](#configure-and-run)
+- [Where code goes](#where-code-goes)
+- [Add a feature](#add-a-feature)
+- [Call an API](#call-an-api)
+- [Connect sign-in](#connect-sign-in)
+- [Build screens](#build-screens)
+- [Set the device policy](#set-the-device-policy)
+- [Choose protected screens](#choose-protected-screens)
+- [Send notifications](#send-notifications)
+- [Test](#test)
+- [Release](#release)
 
-### Components
-- **Device Info Service**: Get all required device data for android, ios and web.
-- **App Imports**: Centralized file containing all basic imports.
-- **App Extensions**:
-  - Dark mode support.
-  - String casing utilities.
-  - TextStyle extensions.
-  - Base API Extensions - Parse data from map or list to Given Object or List
-- **Design System**: UI is built on the local `slds_flutter` package (`packages/slds_flutter`) — themed components (`SldsText`, `SldsButton`, `SldsInput`, ...) instead of raw Material widgets. See [docs/design_system.md](docs/design_system.md) and `packages/slds_flutter/USAGE_GUIDE.md`.
-- **Parse Service**: Handles type parsing with error management.
-- **Constants**:
-  - Color definitions.
-  - Environment configurations.
-  - Theme settings.
-  - Preference keys.
-- **Localization Support**: Implement multi-language support.
-- **Routing Improvements**: Enhance navigation structure with a robust routing mechanism - goRouter.
-- **API Service**:
-  - Handles fetching of normal or paginated data and parse into [Object] or [PaginatedModel] with help of [base_api_extension].
+## Start a project
 
-  #### Example Of Api Service using flutter bloc
-  > Use this inside your bloc for api calling
+1. On the template's GitHub page, choose **Use this template**, then **Create a new repository**. This starts your project with a fresh history. Then clone your new repository:
 
-  Pagination API:
-
-  ```dart
-  Future<void> _getPaginatedDataExample(
-      GetPaginatedDataEvent event, Emitter<PaginatedDataState> emit) async {
-    if (event.refresh) {
-      emit(state.copyWith(
-          paginatedDataState: const PaginationLoadingState()));
-    }
-
-    if (state.paginatedDataState.currentPage <=
-        state.paginatedDataState.lastPage) {
-      PaginationState<PaginatedDataModel> dataPaginationState =
-          await ApiService.fetchPaginatedData<PaginatedDataModel>(
-        currentState: state.paginatedDataState,
-        apiCall: () => getIt<ApiRepo>().getPaginatedDataApiSample(
-          pageNo: state.paginatedDataState.currentPage,
-        ),
-        fromJson: PaginatedDataModel.fromJson,
-      );
-
-      emit(state.copyWith(paginatedDataState: dataPaginationState));
-    }
-  }
-  ```
-
-  Normal API:
-  
-  ```dart
-  Future<void> _getNormalDataExample(GetNormalEvent event, Emitter<NormalDataState> emit) async {
-    emit(state.copyWith(normalDataState: const NormalLoadingState()));
-
-    final result = await ApiService.fetchNormalData(
-      apiCall: () =>
-          getIt<ApiRepo>().getNormalDataApiSample(someParams: event.someParams),
-      fromJson: NormalDataModel.fromJson,
-    );
-    emit(state.copyWith(normalDataState: result));
-  }
-  ```
-
-## Setup Guide
-
-`.env.dev`/`.env.prod` and the per-flavor Firebase config files (`android/app/src/{dev,prod}/google-services.json`, `ios/config/{dev,prod}/GoogleService-Info.plist`) are gitignored, so a plain clone of this repo does **not** include them - only their `.example` counterparts do. Which of the two setups below you follow determines whether that gap gets handled for you.
-
-### Option 1: via `siddhartha_cli` (new project, recommended)
-
-`siddhartha_cli create` clones this template, renames the app/package everywhere (pubspec name, Android `namespace`/`applicationId` + the Kotlin source folder, iOS bundle ID), seeds `.env.dev`/`.env.prod` and the Firebase config files from their `.example` templates with the new package name already applied, then runs `flutter pub get`, `pod install` (macOS only), `dart run build_runner build`, and `git init` automatically.
-
-```bash
-dart pub global activate siddhartha_cli   # once
-siddhartha_cli create
-```
-
-After it finishes, `cd <project> && flutter run --flavor dev -t lib/main_dev.dart` should just work. The only things still worth doing (also printed at the end of the command):
-1. Replace the seeded Firebase config with real files from the Firebase console before using push notifications/Crashlytics (the API keys are placeholders until then - everything else works fine without them).
-2. Put a real `BASE_URL` in `.env.dev`/`.env.prod` (seeded with a placeholder).
-3. For a real Android release build: copy `android/key.properties.example` to `android/key.properties` and fill in your keystore (falls back to debug signing until then).
-4. Check `pod --version` is reasonably current if the automatic `pod install` step failed - a too-old CocoaPods can't parse this project's Xcode 16 project format.
-
-### Option 2: manual clone (working on this template itself)
-
-Nothing promotes the `.example` files for you here - do it by hand:
-
-1. Clone the repository, then run `flutter pub get`.
-2. Copy the `.example` files to their real names:
-   ```bash
-   cp .env.example .env.dev
-   cp .env.example .env.prod
-   cp android/app/src/dev/google-services.json.example android/app/src/dev/google-services.json
-   cp android/app/src/prod/google-services.json.example android/app/src/prod/google-services.json
-   cp ios/config/dev/GoogleService-Info.plist.example ios/config/dev/GoogleService-Info.plist
-   cp ios/config/prod/GoogleService-Info.plist.example ios/config/prod/GoogleService-Info.plist
+   ```sh
+   git clone <your-repository-url> acme_wallet
+   cd acme_wallet
    ```
-   The placeholder `package_name`/`BUNDLE_ID` inside those files already match this template's own `com.siddhartha.templete[.dev]`, so this is enough to build as-is. Fill in real values (`.env` URLs, real Firebase files) whenever you actually need them.
-3. iOS: `cd ios && pod install`.
-4. Run the app: `flutter run --flavor dev -t lib/main_dev.dart` (or `prod` / `lib/main_prod.dart`).
 
-See [CLAUDE.md](CLAUDE.md) for the full command reference and architecture notes.
+2. Rename it, then delete the script:
 
-## Contributions
-Contributions are welcome! Please submit a pull request with your changes.
+   ```sh
+   dart run scripts/rename_app.dart acme_wallet com.acme.wallet "Acme Wallet"
+   ```
 
-## License
-This project is open-source and available under the MIT License.
+3. Replace the icons and splash screen, set your Apple development team in Xcode, and translate `app_title` in `lib/l10n/`.
+4. Create the config files ([below](#configure-and-run)) and separate servers for each flavor.
+5. Create a Firebase project per flavor. Put its files beside the examples in `android/app/src/<flavor>/` and `ios/config/<flavor>/`.
+6. Create signing keys and store them outside git.
+7. Copy `.gitlab/CODEOWNERS.example` to `.github/CODEOWNERS` or `.gitlab/CODEOWNERS` and name your security owners. Require a review and passing CI before merging.
+8. Create the project guide and complete the "Project start" checklist, as described in sections 20 and 21 of the architecture guide.
 
+## Configure and run
 
-# To format dart file
+Create one config file per flavor. Git ignores them.
 
-``` bash
-dart format .
+```sh
+cp config.json.example config_dev.json
+cp config.json.example config_uat.json
+cp config.json.example config_prod.json
 ```
+
+| Key | Value |
+|---|---|
+| `app_env` | `dev`, `uat` or `prod`. It must match the flavor |
+| `base_url` | HTTPS address of your API |
+| `third_party_base_url` | HTTPS address of one trusted outside API, or empty |
+| `android_expected_build_signature` | See [device policy](#set-the-device-policy) |
+| `ios_expected_bundle_id` | See [device policy](#set-the-device-policy) |
+| `allow_emulator`, `allow_rooted_device` | `true` or `false`. Only debug builds use them |
+
+These values are built into the app and anyone can extract them. Never put a password, private key or server credential in them.
+
+Always use the flavor, entry point and config file that belong together:
+
+```sh
+flutter pub get --enforce-lockfile
+flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=config_dev.json
+flutter run --flavor uat -t lib/main_uat.dart --dart-define-from-file=config_uat.json
+flutter run --flavor prod -t lib/main_prod.dart --dart-define-from-file=config_prod.json
+```
+
+To run on an emulator or simulator, set `allow_emulator` to `true` in `config_dev.json`.
+
+iOS uses Swift Package Manager. Choose plugins that support it, and commit both `Package.resolved` files. Don't run two Flutter commands in the project at the same time: both rewrite the package links and one can fail.
+
+## Where code goes
+
+| Folder | Put here |
+|---|---|
+| `lib/app/` | Startup, router, dependency injection, app-wide blocs |
+| `lib/core/` | Services and widgets that several features share |
+| `lib/features/<feature>/` | One feature. Other features import only its public file |
+| `packages/slds_flutter/` | The design system |
+| `test/architecture/` | Tests that enforce these boundaries and the file size limit |
+
+- Pass dependencies through constructors. Use get_it only in `lib/app/`.
+- Register a bloc that several routes share as a lazy singleton and add it to `lib/app/global_bloc_provider.dart`. Create a bloc for one short flow in its route.
+- Clear user data on sign-out, and ignore replies that belong to an earlier session.
+
+After changing an injectable class or a translation, regenerate and commit the result:
+
+```sh
+dart run build_runner build
+flutter gen-l10n
+```
+
+## Add a feature
+
+```sh
+node generate_feature.js notes                # with data
+node generate_feature.js help --screen-only   # screens only
+```
+
+```
+notes/
+  notes.dart                        public file
+  domain/note.dart                  what the app uses; no JSON
+  domain/notes_repository.dart      interface
+  data/note_model.dart              what the server sends: fromJson, toEntity
+  data/notes_repository_impl.dart   request and conversion
+  presentation/bloc|screens|widgets/
+```
+
+Then add the route in `lib/core/routes/route_names.dart` and `lib/app/router/route_config.dart`. New routes need sign-in, and new screens block screenshots, unless you decide otherwise.
+
+## Call an API
+
+Make the request in the repository. Turn the JSON into a model, and return the entity:
+
+```dart
+FutureResult<Profile> getProfile() => _network
+    .apiRequest(endpoint: 'auth/me')
+    .decodeObject((json) => ProfileModel.fromJson(json)?.toEntity());
+```
+
+Handle the result in the bloc. Pass `previousData` so a failed refresh keeps the last good data on screen:
+
+```dart
+final result = await ApiService.fetchNormalData<Profile>(
+  apiCall: _profiles.getProfile,
+  previousData: state.detailState.data,
+);
+if (!emit.isDone) emit(state.copyWith(detailState: result));
+```
+
+- Return `null` from `fromJson` when a field is missing or has the wrong type. The caller then gets a failure.
+- Use `decodeList` for lists and `ApiService.fetchPaginatedData` for pages. Pass `refresh: true` when loading the first page again, or its rows are added a second time.
+- Log an unexpected failure with `AppLogger.error`. Release builds send it to Crashlytics with the operation and error type only, so never put personal data in the operation text. Use `AppLogger.warning` for expected failures, such as being offline.
+- Requests send the user's token. For a public endpoint, pass `requiresAuth: false`.
+- For the outside API, pass `isThirdParty: true` and `requiresAuth: false`. It never receives the user's token.
+- Show a translated message for each failure code. Never show or log server text, tokens or personal data.
+- Load public images with `AppNetworkImage`. Don't use it for private images.
+
+## Connect sign-in
+
+Change the endpoints in `AuthRepositoryImpl` to match your backend. The example uses `auth/login`, `auth/refresh` and `auth/logout`, with the profile at `auth/me`.
+
+Agree these with the backend team before you build on it, and write the answers down:
+
+- Sign-in and refresh return `accessToken`, `refreshToken` and `expiresIn` in seconds, or a token that contains its expiry.
+- Every refresh replaces the refresh token.
+- A 401 on refresh means the session is over. The app then signs the user out.
+- Sign-out ends the session on the server and unlinks the push token.
+
+When the server can't be reached at launch, a signed-in user still enters the app. No token is sent until the server has refreshed the session, and a refusal signs the user out. So:
+
+- Give every screen an offline state.
+- Never let stored data decide access or the result of a sensitive action. The server decides.
+
+## Build screens
+
+Use the `slds_flutter` components and tokens. Don't use raw Material widgets, fixed colours or fixed text styles where a component or token exists.
+
+```dart
+SldsText('Account', variant: SldsTextVariant.heading2)
+SldsButton(onPressed: onPressed, child: Text(l10(context).login))
+Container(color: context.slds.colors.surfaceCard)
+```
+
+- Import `lib/core/utils/app_imports.dart` to get the components.
+- To rebrand, edit `lib/core/constants/app_colors.dart` and `app_palette.dart`. Get themes from `AppTokenSet`, not `SldsTokenSet`.
+- For a single exception, pass the component's `style`.
+- To change the font, replace the files in `assets/fonts/`, then update `pubspec.yaml` and `global_theme.dart`.
+- Put all text in `lib/l10n/`. Some components also take their own labels, such as "Dismiss"; pass translated text.
+- `SldsButton` ignores a second tap for 500 ms. Pass `debounceDuration: Duration.zero` only when repeated taps are safe.
+
+See the [component guide](packages/slds_flutter/USAGE_GUIDE.md) for every component and option.
+
+## Set the device policy
+
+The app checks the device at launch and when it returns to the foreground.
+
+| Finding | Not signed in | Signed in |
+|---|---|---|
+| Rooted or jailbroken, emulator, external storage, or a check that could not run | Warning, then may continue; sign-in is refused | Blocked, may sign out |
+| Changed app, injected tool, debugger, or missing security settings | Blocked | Blocked |
+
+This applies to every flavor, in debug and release. **A build blocks every user while a setting it needs is missing:**
+
+- **`ios_expected_bundle_id`**: the bundle ID of that flavor. Debug builds need it too.
+- **`android_expected_build_signature`**: the SHA-256 of the signing certificate. Get it with `keytool -list -v -keystore <file>`. Separate several with commas. With Play App Signing, add Google's key from Play Console, App integrity. Debug builds skip this check; release and profile builds of every flavor need it.
+
+To develop on an emulator or a rooted phone, set `allow_emulator` or `allow_rooted_device` to `true`. Release and profile builds ignore both.
+
+To change which findings warn or block, get approval first (guide section 3), then edit `DeviceRisk` and `DeviceIntegrityState` with their tests.
+
+Test on real phones of both platforms before every release: one wrong check can lock out every user. Checks inside the app can be bypassed, so a high-risk app also needs Play Integrity and App Attest, verified by the server.
+
+## Choose protected screens
+
+Every screen blocks screenshots and recording unless `lib/app/screen_protection_policy.dart` lists it.
+
+- To open a screen, add its route to `_openRoutes`, or its dashboard tab to `_openTabs`.
+- To protect it again, remove it from the list.
+- Never open a screen that shows personal data.
+
+Check a protected screen on each new iOS version, because the iOS method depends on a system view that Apple can change.
+
+## Send notifications
+
+Send the target screen in `route`:
+
+```json
+{
+  "notificationType": "PUSH",
+  "route": "/history-screen",
+  "title": "Your history is ready",
+  "body": "Open the app to review it"
+}
+```
+
+- The app asks for permission after sign-in. To ask when a feature needs it, or to explain why first, change `lib/app/notification_permission_prompt.dart`.
+- To allow a new target, add its route to the allowed list in `lib/core/services/notification/`. Unknown routes are ignored, and the sign-in guard still applies.
+- To send to one user, get the token from `AbsFirebaseService.getFcmToken()` after sign-in, register it with your server, and unlink it on sign-out.
+- Keep the text safe to show on a lock screen.
+- `SILENT_PUSH` does nothing until you add behaviour. Use it only to refresh data, never to perform an action.
+
+## Test
+
+```sh
+dart format lib test integration_test
+flutter analyze
+flutter test --coverage
+```
+
+| To test | Run |
+|---|---|
+| Architecture rules | `flutter test test/architecture` |
+| One feature | `flutter test test/features/<feature>` |
+| Device policy | `flutter test test/core/device_integrity test/app` |
+| Design system | `cd packages/slds_flutter && flutter test` |
+| Android native code | `cd android && ./gradlew :app:testDevDebugUnitTest -Ptarget=lib/main_dev.dart` |
+| Device checks on a device | `flutter test integration_test/device_security_test.dart --flavor dev -d <device-id>` |
+| The app on a device | `flutter test integration_test/app_test.dart --flavor dev --dart-define-from-file=config_dev.json -d <device-id>` |
+
+- Use fakes or mocktail through the constructor.
+- Test success, refusal, a double tap and a late reply.
+- Wrap widgets that use the design system in `ScreenUtilInit` and `SldsTheme`.
+- To accept an intended visual change, run `flutter test --update-goldens` in the package and review the new images.
+
+To run the local checks before each commit, use `git config core.hooksPath .githooks`. In your project, CI runs them on every pull request with an Android build and the secret and dependency scans. It builds iOS on pushes to `main`, or when started by hand.
+
+### Maintain the template
+
+CI skips the template repository, so that only real projects use its minutes. This needs **Template repository** ticked in the GitHub settings, under General. Before merging a change to the template:
+
+1. Run the checks above, and the design system and Android native tests.
+2. For changes to packages, native code or CI, open the Actions tab, choose CI, then **Run workflow** on your branch.
+
+## Release
+
+1. Complete the "Release" checklist in section 20 of the architecture guide.
+2. Tag a clean checkout that has `config_prod.json`, the production Firebase files and signing set up.
+3. For Android, sign in to the Firebase CLI so crash symbols can be uploaded.
+4. Build:
+
+   ```sh
+   bash scripts/release.sh android
+   bash scripts/release.sh ios
+   ```
+
+5. Keep the symbol files the script names. Crash reports can't be read without them.
+6. Test that exact build on real phones, including an update from the previous version.

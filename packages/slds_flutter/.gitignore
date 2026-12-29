@@ -3,6 +3,9 @@
 .packages
 build/
 
+# Images written when a golden test fails
+**/test/**/failures/
+
 # Miscellaneous
 *.class
 *.log

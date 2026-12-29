@@ -11,4 +11,6 @@ class SharedPrefsKeys {
   static const isLoggedIn = "is_logged_in";
 
   static const userProfile = "user_profile";
+
+  static const hasLaunchedBefore = "has_launched_before";
 }

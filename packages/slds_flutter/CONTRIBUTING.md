@@ -34,6 +34,5 @@ No component passes handoff until design, product, and development owners sign o
 Every deprecated API requires:
 
 - `@Deprecated` annotation with removal target.
-- Migration snippet in `docs/migration/`.
-- Changelog entry.
+- Migration snippet in the changelog entry.
 - Named owner.

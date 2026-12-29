@@ -26,6 +26,9 @@ class SldsInput extends StatelessWidget {
     this.semanticLabel,
     this.width,
     this.obscureText = false,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
+    this.autofillHints,
     this.focusNode,
     this.autofocus = false,
     this.readOnly = false,
@@ -69,6 +72,9 @@ class SldsInput extends StatelessWidget {
 
   /// Password mode.
   final bool obscureText;
+  final bool autocorrect;
+  final bool enableSuggestions;
+  final Iterable<String>? autofillHints;
 
   final FocusNode? focusNode;
 
@@ -149,6 +155,10 @@ class SldsInput extends StatelessWidget {
               autofocus: autofocus,
               readOnly: readOnly,
               obscureText: obscureText,
+              autocorrect: autocorrect && !obscureText,
+              enableSuggestions: enableSuggestions && !obscureText,
+              enableIMEPersonalizedLearning: !obscureText,
+              autofillHints: autofillHints,
               keyboardType: keyboardType,
               textCapitalization: textCapitalization,
               textInputAction: textInputAction,

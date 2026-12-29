@@ -1,109 +1,32 @@
 #!/usr/bin/env node
-
 const fs = require('fs');
 const path = require('path');
-const readline = require('readline');
-
-function askFeatureName() {
-    return new Promise((resolve) => {
-        const rl = readline.createInterface({
-            input: process.stdin,
-            output: process.stdout,
-        });
-        rl.question('Enter feature name: ', (answer) => {
-            rl.close();
-            resolve(answer.trim());
-        });
-    });
+const name = process.argv[2];
+if (!name || !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(name)) {
+  console.error('Usage: node generate_feature.js feature_name [--screen-only]');
+  process.exit(1);
 }
-
-function toPascalCase(str) {
-    return str
-        .replace(/[_-]+/g, ' ')
-        .replace(/\s+(.)/g, (_, char) => char.toUpperCase())
-        .replace(/^./, str[0].toUpperCase());
+const root = path.join(__dirname, 'lib', 'features', name);
+if (fs.existsSync(root)) {
+  console.error('Feature already exists');
+  process.exit(1);
 }
+const dirs = process.argv.includes('--screen-only')
+  ? ['presentation/screens', 'presentation/widgets']
+  : ['domain', 'data', 'presentation/screens', 'presentation/widgets', 'presentation/bloc'];
+for (const dir of dirs) fs.mkdirSync(path.join(root, dir), { recursive: true });
+const className = name.split('_').map((part) => part[0].toUpperCase() + part.slice(1)).join('') + 'Screen';
+const fileName = name + '_screen.dart';
+const screen = `import 'package:flutter/widgets.dart';
 
-async function run() {
-    let featureName = process.argv[2];
+class ${className} extends StatelessWidget {
+  const ${className}({super.key});
 
-    if (!featureName) {
-        featureName = await askFeatureName();
-    }
-
-    if (!featureName) {
-        console.error('❌ Feature name is required.');
-        process.exit(1);
-    }
-
-    const classBaseName = toPascalCase(featureName);
-    const baseDir = path.join(__dirname, 'lib', 'features', featureName);
-
-    const structure = {
-        data: ['repo_impl'],
-        domain: ['repo', 'model'],
-        presentation: ['screens', 'widgets']
-    };
-
-    const parentDir = path.join(__dirname, 'lib', 'features');
-    if (!fs.existsSync(parentDir)) {
-        fs.mkdirSync(parentDir, { recursive: true });
-    }
-
-    if (!fs.existsSync(baseDir)) {
-        fs.mkdirSync(baseDir);
-        console.log(`📁 Created base folder: ${baseDir}`);
-    } else {
-        console.log(`⚠️ Feature folder already exists: ${baseDir}`);
-    }
-
-    // Create folder structure
-    for (const [main, subs] of Object.entries(structure)) {
-        const mainPath = path.join(baseDir, main);
-        if (!fs.existsSync(mainPath)) {
-            fs.mkdirSync(mainPath);
-        }
-
-        for (const sub of subs) {
-            const subPath = path.join(mainPath, sub);
-            if (!fs.existsSync(subPath)) {
-                fs.mkdirSync(subPath);
-            }
-        }
-    }
-
-    // Create Dart files
-    const repoDir = path.join(baseDir, 'domain', 'repo');
-    const implDir = path.join(baseDir, 'data', 'repo_impl');
-
-    const repoFilePath = path.join(repoDir, `${featureName}_repo.dart`);
-    const implFilePath = path.join(implDir, `${featureName}_repo_impl.dart`);
-
-    if (!fs.existsSync(repoFilePath)) {
-        const repoClassContent = `abstract class ${classBaseName}Repo {
-  // Define contract methods here
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 `;
-        fs.writeFileSync(repoFilePath, repoClassContent, 'utf8');
-        console.log(`✅ Created: ${repoFilePath}`);
-    } else {
-        console.log(`⚠️ Skipped (already exists): ${repoFilePath}`);
-    }
-
-    if (!fs.existsSync(implFilePath)) {
-        const implClassContent = `import '../../domain/repo/${featureName}_repo.dart';
-
-class ${classBaseName}RepoImpl extends ${classBaseName}Repo {
-  // Implement methods here
-}
-`;
-        fs.writeFileSync(implFilePath, implClassContent, 'utf8');
-        console.log(`✅ Created: ${implFilePath}`);
-    } else {
-        console.log(`⚠️ Skipped (already exists): ${implFilePath}`);
-    }
-
-    console.log(`🎉 Feature '${featureName}' structure is ready inside lib/features.`);
-}
-
-run();
+fs.writeFileSync(path.join(root, 'presentation', 'screens', fileName), screen);
+fs.writeFileSync(path.join(root, name + '.dart'),
+  "export 'package:flutter_template/features/" + name + "/presentation/screens/" + fileName + "';\n");
+console.log('Created ' + root);

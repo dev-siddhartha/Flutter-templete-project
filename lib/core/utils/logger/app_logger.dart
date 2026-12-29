@@ -1,84 +1,61 @@
 import 'dart:developer' as developer;
 
-import 'package:flutter/foundation.dart';
+/// Holds the error's type, never its message, which can contain personal data.
+class LoggedError {
+  const LoggedError({
+    required this.operation,
+    required this.type,
+    this.stack,
+    this.fatal = false,
+  });
+  final String operation;
+  final String type;
+  final StackTrace? stack;
+  final bool fatal;
+}
 
 class AppLogger {
-  /// Logs a debug message.
-  static void debug(String message, {Object? error, StackTrace? stackTrace}) {
-    if (kDebugMode) {
-      developer.log(
-        message,
-        name: 'AppLogger',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
+  static const _maxWaiting = 20;
+  static final List<LoggedError> _waiting = [];
+  static void Function(LoggedError error)? _reporter;
+
+  /// Receives every error, including those logged before it was set.
+  static set reporter(void Function(LoggedError error)? reporter) {
+    _reporter = reporter;
+    if (reporter == null) return;
+    final waiting = [..._waiting];
+    _waiting.clear();
+    waiting.forEach(reporter);
   }
 
-  /// Logs an info message.
-  static void info(String message) {
-    if (kDebugMode) {
-      developer.log(message, name: 'AppLogger');
-    }
-    if (kReleaseMode) {
-      /// send data to analytics
-    }
-  }
+  static void debug(String operation) =>
+      developer.log(operation, name: 'AppLogger');
+  static void info(String operation) =>
+      developer.log(operation, name: 'AppLogger');
+  static void warning(String operation) =>
+      developer.log(operation, name: 'AppLogger', level: 900);
 
-  /// Logs a warning message.
-  static void warning(String message, {Object? error, StackTrace? stackTrace}) {
-    if (kDebugMode) {
-      developer.log(
-        message,
-        name: 'AppLogger',
-        level: 900, // Warning level
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  /// Logs an error message.
+  /// Reported in release builds, so use [warning] for failures that are
+  /// expected, such as being offline. [operation] must not hold personal data.
   static void error(
-    String message, {
+    String operation, {
     Object? error,
-    StackTrace? stackTrace,
+    StackTrace? stack,
     bool fatal = false,
   }) {
-    if (kDebugMode) {
-      developer.log(
-        message,
-        name: 'AppLogger',
-        level: 1000, // Error level
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  /// Logs an error with context information.
-  static void errorWithContext(
-    String message, {
-    required String context,
-    Object? error,
-    StackTrace? stackTrace,
-    Map<String, dynamic>? additionalData,
-    bool fatal = false,
-  }) {
-    final fullMessage = '[$context] $message';
-
-    if (kDebugMode) {
-      developer.log(
-        fullMessage,
-        name: 'AppLogger',
-        level: 1000,
-        error: error,
-        stackTrace: stackTrace,
-      );
-
-      if (additionalData != null) {
-        developer.log('Additional data: $additionalData', name: 'AppLogger');
-      }
+    final type = '${error.runtimeType}';
+    developer.log('$operation ($type)', name: 'AppLogger', level: 1000);
+    final logged = LoggedError(
+      operation: operation,
+      type: type,
+      stack: stack,
+      fatal: fatal,
+    );
+    final reporter = _reporter;
+    if (reporter != null) {
+      reporter(logged);
+    } else if (_waiting.length < _maxWaiting) {
+      _waiting.add(logged);
     }
   }
 }

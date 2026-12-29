@@ -129,9 +129,7 @@ class LightTheme {
     disabledBorder: globalBorder(color: AppColors.grey[200]),
     focusedErrorBorder: globalBorder(color: AppColors.error[500]),
     errorStyle: TextStyle(color: AppColors.error[500]),
-    hintStyle: TextStyle(
-      color: AppColors.lightTextTertiary,
-    ),
+    hintStyle: TextStyle(color: AppColors.lightTextTertiary),
     labelStyle: TextStyle(color: AppColors.lightTextSecondary),
     helperStyle: TextStyle(color: AppColors.lightTextTertiary),
     fillColor: AppColors.lightSurface,
@@ -159,16 +157,16 @@ class LightTheme {
 
   static BottomNavigationBarThemeData lightBottomNavigationBarTheme =
       BottomNavigationBarThemeData(
-    backgroundColor: AppColors.lightSurface,
-    selectedItemColor: AppColors.primary[500],
-    unselectedItemColor: AppColors.lightTextSecondary,
-    selectedIconTheme: IconThemeData(color: AppColors.primary[500]),
-    unselectedIconTheme: IconThemeData(color: AppColors.lightTextSecondary),
-    selectedLabelStyle: TextStyle(color: AppColors.primary[500]),
-    unselectedLabelStyle: TextStyle(color: AppColors.lightTextSecondary),
-    type: BottomNavigationBarType.fixed,
-    elevation: 8,
-  );
+        backgroundColor: AppColors.lightSurface,
+        selectedItemColor: AppColors.primary[500],
+        unselectedItemColor: AppColors.lightTextSecondary,
+        selectedIconTheme: IconThemeData(color: AppColors.primary[500]),
+        unselectedIconTheme: IconThemeData(color: AppColors.lightTextSecondary),
+        selectedLabelStyle: TextStyle(color: AppColors.primary[500]),
+        unselectedLabelStyle: TextStyle(color: AppColors.lightTextSecondary),
+        type: BottomNavigationBarType.fixed,
+        elevation: 8,
+      );
 
   static DividerThemeData lightDividerTheme = DividerThemeData(
     color: AppColors.grey[200],

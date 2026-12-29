@@ -22,15 +22,15 @@ if (hasReleaseSigning) {
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.13.0"))
     implementation("com.google.firebase:firebase-crashlytics-ndk")
-    implementation("com.google.firebase:firebase-analytics")
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
+    testImplementation("junit:junit:4.13.2")
 }
 
 android {
     namespace = "com.siddhartha.templete"
-    // permission_handler_android 14 (permission_handler ^13.0.1) requires compileSdk 37,
-    // ahead of Flutter 3.44's own default of 36.
+    // flutter_secure_storage 11 requires 37; Flutter 3.44 defaults to 36.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -65,13 +65,7 @@ android {
 
     buildTypes {
         release {
-            // TODO: create android/key.properties (see key.properties.example) for a real
-            // release signature. Falls back to the debug keystore until then.
-            signingConfig = if (hasReleaseSigning) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -87,6 +81,10 @@ android {
             applicationIdSuffix = ".dev"
         }
         
+        create("uat") {
+            resValue("string", "app_name", "Flutter UAT")
+            applicationIdSuffix = ".uat"
+        }
         create("prod") {
             resValue("string", "app_name", "Flutter Prod")
         }
@@ -101,4 +99,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.project.path == ":app" && it.name.contains("Release", ignoreCase = true) } && !hasReleaseSigning) {
+        throw GradleException("Release signing requires android/key.properties")
+    }
 }

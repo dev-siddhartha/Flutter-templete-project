@@ -1,0 +1,9 @@
+{
+  "app_env": "APP_ENVIRONMENT",
+  "base_url": "REPLACE WITH YOUR HTTPS BASE URL",
+  "third_party_base_url": "",
+  "android_expected_build_signature": "",
+  "ios_expected_bundle_id": "",
+  "allow_emulator": false,
+  "allow_rooted_device": false
+}

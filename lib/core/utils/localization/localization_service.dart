@@ -1,10 +1,6 @@
 import 'package:flutter_template/core/utils/app_imports.dart';
 
-enum AppLanguage {
-  english,
-  nepali,
-  arabic,
-}
+enum AppLanguage { english, nepali, arabic }
 
 @lazySingleton
 class LocalizationService {

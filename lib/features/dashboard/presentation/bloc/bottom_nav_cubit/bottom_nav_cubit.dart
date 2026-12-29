@@ -1,32 +1,40 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_template/core/utils/app_imports.dart';
-import 'package:flutter_template/features/dashboard/data/constants/dashboard_constants.dart';
+import 'package:flutter_template/core/session/session_store.dart';
+import 'package:flutter_template/features/dashboard/presentation/dashboard_constants.dart';
+import 'package:injectable/injectable.dart';
 
 @lazySingleton
 class BottomNavCubit extends Cubit<List<String>> {
-  BottomNavCubit() : super([BottomNavString.home]);
+  BottomNavCubit(this._session)
+    : _wasSignedIn = _session.isSignedIn,
+      super(const [BottomNavString.home]) {
+    _session.addListener(_onSessionChanged);
+  }
+
+  final SessionStore _session;
+  bool _wasSignedIn;
+
+  void _onSessionChanged() {
+    final signedIn = _session.isSignedIn;
+    if (_wasSignedIn && !signedIn) emit(const [BottomNavString.home]);
+    _wasSignedIn = signedIn;
+  }
 
   void updateScreen(String key) {
-    ///Ensuring that when home is selected, the stack is cleared
     if (key == BottomNavString.home) {
-      emit([BottomNavString.home]);
+      emit(const [BottomNavString.home]);
       return;
     }
-
-    List<String> newState = List.from(state);
-
-    /// Always remove the key to avoid duplicates and move it to the end
-    newState.remove(key);
-    newState.add(key);
-
-    emit(newState);
+    emit(List.unmodifiable([...state.where((tab) => tab != key), key]));
   }
 
   void goBack() {
-    if (state.length > 1) {
-      ///Remove last visited tab
-      List<String> newState = List.from(state)..removeLast();
-      emit(newState);
-    }
+    if (state.length > 1) emit(List.unmodifiable(state.take(state.length - 1)));
+  }
+
+  @override
+  Future<void> close() {
+    _session.removeListener(_onSessionChanged);
+    return super.close();
   }
 }

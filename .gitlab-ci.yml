@@ -1,5 +1,8 @@
 image: ghcr.io/cirruslabs/flutter:3.44.0
 
+include:
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
 stages:
   - lint
   - test
@@ -12,37 +15,67 @@ cache:
   key: "$CI_PROJECT_ID-flutter-packages"
   paths:
     - .pub-cache/
-    - .dart_tool/
-  policy: pull-push
+
+secret_detection:
+  before_script: []
+
+default:
+  before_script:
+    - flutter --version
+    - flutter pub get --enforce-lockfile
 
 flutter_lint:
   stage: lint
-  before_script:
-    - flutter --version
-    - touch .env.dev .env.prod    # create empty placeholder files
-    - flutter pub get
   script:
-    # Check formatting — fails if any file needs reformatting
-    - dart format --output=none --set-exit-if-changed lib/ test/
-
-    # Static analysis — fails on unused imports, unused code, dead code
-    - flutter analyze --fatal-warnings
+    - dart format --output=none --set-exit-if-changed lib test integration_test
+    - flutter analyze
+    - if grep -R -nE '\b(debugPrint|print)\(' lib --include='*.dart' --exclude='*.config.dart' --exclude='app_localizations*.dart'; then exit 1; fi
+    - flutter gen-l10n
+    - dart run build_runner build
+    - git diff --exit-code -- lib/l10n lib/app/di/injectable.config.dart
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 flutter_test:
   stage: test
-  before_script:
-    - flutter --version
-    - touch .env.dev .env.prod    # create empty placeholder files
-    - flutter pub get
   script:
-    # Unit + widget tests (see docs/testing.md). Not integration_test/ - that
-    # needs a real device/emulator, which this runner doesn't have.
     - flutter test --coverage
-  coverage: '/lines\.*:\s*\d+\.\d+\%/'
   artifacts:
     paths:
       - coverage/lcov.info
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+
+
+design_system_test:
+  stage: test
+  before_script:
+    - cd packages/slds_flutter
+    - flutter pub get --enforce-lockfile
+  script:
+    - flutter analyze
+    - flutter test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+dependency_scan:
+  stage: test
+  image: golang:1.26
+  before_script:
+    - go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.8.1
+  script:
+    - |
+      scan_status=0
+      osv-scanner scan source -L pubspec.lock -L packages/slds_flutter/pubspec.lock -L packages/slds_flutter/example/pubspec.lock --format json --output-file dependency-scan.json || scan_status=$?
+      osv-scanner scan source -L pubspec.lock -L packages/slds_flutter/pubspec.lock -L packages/slds_flutter/example/pubspec.lock --format spdx-2-3 --all-packages --output-file sbom.spdx.json || scan_status=$?
+      exit "$scan_status"
+  artifacts:
+    when: always
+    paths:
+      - sbom.spdx.json
+      - dependency-scan.json
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_TAG'

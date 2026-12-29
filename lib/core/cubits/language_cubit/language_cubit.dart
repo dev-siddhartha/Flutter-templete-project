@@ -1,22 +1,28 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_template/core/utils/app_imports.dart';
+import 'package:flutter_template/core/constants/shared_prefs_keys.dart';
+import 'package:flutter_template/core/utils/shared_preferences/shared_prefs_service.dart';
+import 'package:injectable/injectable.dart';
 
 @lazySingleton
 class LanguageCubit extends Cubit<Locale> {
-  LanguageCubit() : super(const Locale('en')); // Provide a default
-  // LanguageCubit(super.initialState);
-  void changeLocale(Locale newLocale) async {
-    await getIt<SharedPrefsService>()
-        .setString(key: SharedPrefsKeys.lang, value: newLocale.languageCode);
-    emit(newLocale);
+  LanguageCubit(this._preferences) : super(const Locale('en'));
+  final SharedPrefsService _preferences;
+  static const supported = {'en', 'ne', 'ar'};
+
+  Future<void> changeLocale(Locale locale) async {
+    if (!supported.contains(locale.languageCode)) return;
+    await _preferences.setString(
+      key: SharedPrefsKeys.lang,
+      value: locale.languageCode,
+    );
+    if (!isClosed) emit(locale);
   }
 
-  //persist the change
-  void persistLanguageChange() async {
-    String? selectedLang =
-        getIt<SharedPrefsService>().getString(key: SharedPrefsKeys.lang);
-    if (selectedLang != null && selectedLang.isNotEmpty) {
-      emit(Locale(selectedLang));
+  void loadLocale() {
+    final selected = _preferences.getString(key: SharedPrefsKeys.lang);
+    if (selected != null && supported.contains(selected)) {
+      emit(Locale(selected));
     }
   }
 }

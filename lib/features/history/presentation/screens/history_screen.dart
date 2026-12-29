@@ -13,12 +13,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBarWidget(
-        title: l10(context).history,
-      ),
-      body: Center(
-        child: SldsText(l10(context).history),
-      ),
+      appBar: AppBarWidget(title: l10(context).history),
+      body: Center(child: SldsText(l10(context).history)),
     );
   }
 }

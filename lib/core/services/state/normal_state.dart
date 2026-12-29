@@ -11,6 +11,9 @@ abstract class NormalState<T> extends Equatable {
 
   @override
   List<Object?> get props => [data, failure];
+
+  @override
+  bool get stringify => false;
 }
 
 class NormalInitialState<T> extends NormalState<T> {

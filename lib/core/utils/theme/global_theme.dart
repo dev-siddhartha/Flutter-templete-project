@@ -6,11 +6,7 @@ import 'package:flutter_template/core/utils/theme/light_theme.dart';
 class GlobalTheme {
   GlobalTheme._();
 
-  static const List<String> appThemes = [
-    'Light',
-    'Dark',
-    'System',
-  ];
+  static const List<String> appThemes = ['Light', 'Dark', 'System'];
 
   static ThemeData lightThemeData = themeData(
     LightTheme.lightColorScheme,

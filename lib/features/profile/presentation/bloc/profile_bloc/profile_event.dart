@@ -7,4 +7,10 @@ sealed class ProfileEvent extends Equatable {
   List<Object> get props => [];
 }
 
-class GetProfileEvent extends ProfileEvent {}
+final class GetProfileEvent extends ProfileEvent {
+  const GetProfileEvent();
+}
+
+final class ClearProfileEvent extends ProfileEvent {
+  const ClearProfileEvent();
+}
